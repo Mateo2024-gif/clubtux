@@ -1,25 +1,925 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ClubTux</title>
-    <link rel="stylesheet" href="oxygen-tux.css" />
-    <link rel="stylesheet" href="site.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🐧 ClubTux — Plaza Nevado</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #0b1220;
+      color: #f1f5f9;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+
+    #escena {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #102038;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* Indicador superior derecho */
+    #hud-hallazgos {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: rgba(13, 24, 42, 0.78);
+      border: 1px solid rgba(148, 197, 255, 0.28);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #e2e8f0;
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      max-width: 340px;
+      z-index: 10;
+    }
+
+    #hud-hallazgos .titulo {
+      font-weight: 700;
+      color: #93c5fd;
+      letter-spacing: 0.4px;
+    }
+
+    #hud-hallazgos .sub {
+      color: #cbd5e1;
+      font-size: 11.5px;
+    }
+
+    /* Consola inferior izquierda */
+    #oxygen-console {
+      position: absolute;
+      left: 16px;
+      bottom: 64px;
+      width: 265px;
+      background: rgba(15, 25, 42, 0.72);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #e2e8f0;
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    #oxygen-console .cabecera {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #7dd3fc;
+      margin-bottom: 3px;
+    }
+
+    #oxygen-console .estado {
+      color: #bae6fd;
+    }
+
+    #oxygen-console .mensaje {
+      color: #f8fafc;
+      font-weight: 600;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    /* Barra inferior clásica */
+    #barra-inferior {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 50px;
+      background: rgba(12, 20, 34, 0.88);
+      border-top: 1px solid rgba(148, 163, 184, 0.24);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      backdrop-filter: blur(10px);
+      z-index: 20;
+    }
+
+    #monedas-tc {
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      color: #fde047;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .btn-hud {
+      background: rgba(30, 46, 72, 0.9);
+      border: 1px solid rgba(148, 197, 255, 0.28);
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .btn-hud:hover {
+      background: rgba(51, 78, 120, 0.95);
+    }
+
+    .btn-hud:active {
+      transform: translateY(1px);
+    }
+
+    #input-chat {
+      flex: 1;
+      min-width: 140px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(241, 245, 249, 0.95);
+      color: #0f172a;
+      font-size: 13px;
+      padding: 0 11px;
+      outline: none;
+      user-select: text;
+    }
+
+    #input-chat:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    #btn-enviar {
+      background: #0284c7;
+      border: 1px solid #38bdf8;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    #btn-enviar:hover {
+      background: #0369a1;
+    }
+
+    /* Aviso flotante de zona */
+    #toast-zona {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #f8fafc;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 15;
+    }
+
+    #toast-zona.visible {
+      opacity: 1;
+    }
+  </style>
 </head>
 <body>
-    <canvas id="clubTuxCanvas" width="960" height="540"></canvas>
-    <div id="coinsDisplay">🪙 100 TC</div>
-    <button id="btnSalaActual" type="button">🏔️ Plaza</button>
-    <button id="btnToggleTienda" type="button">🛍️ Tienda</button>
-    <button id="btnSaludar" type="button">👋 Saludar</button>
-    <button id="btnBailar" type="button">💃 Bailar</button>
-    <input id="chatInput" type="text" placeholder="Escribe un mensaje..." />
-    <button id="btnEnviarChat" type="button">Enviar</button>
-    <div id="conexionToast" style="display:none;"></div>
-    <div id="shopPanel" style="display:none;"></div>
-    <div id="cafePanel" style="display:none;"></div>
+  <div id="escena">
+    <canvas id="lienzo"></canvas>
 
-    <script src="plaza.js"></script>
+    <div id="toast-zona">❄️ Plaza Nevado</div>
+
+    <div id="hud-hallazgos">
+      <div class="titulo" id="txt-hallazgos">🧭 HALLAZGOS: 1 · PECES: 0 · Chispa</div>
+      <div class="sub" id="txt-zonas-lista">Puertas, Fuente, Pufs, Mascotas, Pesca [5] o Salto [6]</div>
+    </div>
+
+    <div id="oxygen-console">
+      <div class="cabecera">🐧 OXYGEN CONSOLE</div>
+      <div class="estado" id="estado-consola">Oxygen: 20 zonas, pufs, mascotas, bail...</div>
+      <div class="mensaje" id="mensaje-consola">Mateo: ¡Hola, Mateo! 👋</div>
+    </div>
+
+    <div id="barra-inferior">
+      <div id="monedas-tc">🪙 <span id="valor-tc">107</span> TC</div>
+      <button class="btn-hud" id="btn-plaza" type="button">❄️ Plaza</button>
+      <button class="btn-hud" id="btn-tienda" type="button">🛍️ Tienda</button>
+      <button class="btn-hud" id="btn-saludar" type="button">👋 Saludar</button>
+      <button class="btn-hud" id="btn-bailar" type="button">💃 Bailar</button>
+      <input id="input-chat" type="text" maxlength="120" placeholder="💬 Escribe un mensaje..." autocomplete="off" />
+      <button id="btn-enviar" type="button">Enviar</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("lienzo");
+    const ctx = canvas.getContext("2d");
+
+    const valorTcEl = document.getElementById("valor-tc");
+    const txtHallazgosEl = document.getElementById("txt-hallazgos");
+    const txtZonasListaEl = document.getElementById("txt-zonas-lista");
+    const estadoConsolaEl = document.getElementById("estado-consola");
+    const mensajeConsolaEl = document.getElementById("mensaje-consola");
+    const inputChatEl = document.getElementById("input-chat");
+    const toastZonaEl = document.getElementById("toast-zona");
+
+    const estado = {
+      ancho: window.innerWidth,
+      alto: window.innerHeight,
+      zonaActual: "PLAZA",
+      visitadas: new Set(["PLAZA"]),
+      peces: 0,
+      tc: 107,
+      nombre: "Mateo",
+      burbujaTexto: "¡Hola, Mateo! 👋",
+      burbujaTimer: 240,
+      pinguino: {
+        x: 0.63,
+        y: 0.66,
+        destinoX: 0.63,
+        destinoY: 0.66,
+        dir: 1, // 1 derecha, -1 izquierda
+        pasoFase: 0,
+        moviendo: false,
+        accion: null, // 'saludar' | 'bailar' | null
+        accionTimer: 0,
+        saltoZ: 0,
+        velSalto: 0
+      },
+      copos: Array.from({ length: 65 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 1.4 + Math.random() * 2.4,
+        v: 0.0005 + Math.random() * 0.0009,
+        deriva: (Math.random() - 0.5) * 0.0005
+      })),
+      puertas: [
+        { id: "TIENDA", nombre: "TIENDA", emoji: "🛍️", color: "#fb7185", nx: 0.175 },
+        { id: "PUFS", nombre: "PUFS", emoji: "🐾", color: "#38bdf8", nx: 0.305 },
+        { id: "CAFETERIA", nombre: "CAFETERÍA", emoji: "☕", color: "#facc15", nx: 0.435 },
+        { id: "CENTRO", nombre: "CENTRO", emoji: "🏛️", color: "#c084fc", nx: 0.565 },
+        { id: "MUELLE", nombre: "MUELLE", emoji: "🎣", color: "#4ade80", nx: 0.695 },
+        { id: "PLAYA", nombre: "PLAYA", emoji: "🏖️", color: "#2dd4bf", nx: 0.825 }
+      ]
+    };
+
+    function ajustarTamano() {
+      const dpr = window.devicePixelRatio || 1;
+      estado.ancho = window.innerWidth;
+      estado.alto = window.innerHeight;
+      canvas.width = Math.floor(estado.ancho * dpr);
+      canvas.height = Math.floor(estado.alto * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function mostrarToast(texto) {
+      toastZonaEl.textContent = texto;
+      toastZonaEl.classList.add("visible");
+      clearTimeout(mostrarToast._t);
+      mostrarToast._t = setTimeout(() => {
+        toastZonaEl.classList.remove("visible");
+      }, 1800);
+    }
+
+    function actualizarHud() {
+      valorTcEl.textContent = estado.tc;
+      txtHallazgosEl.textContent = `🧭 HALLAZGOS: ${estado.visitadas.size} · PECES: ${estado.peces} · Chispa ✨`;
+      txtZonasListaEl.textContent = `Zona: ${estado.zonaActual} · Puertas, Fuente, Pufs, Mascotas, Pesca [5] o Salto [6]`;
+      estadoConsolaEl.textContent = `Oxygen: ${estado.zonaActual.toLowerCase()} activa · ${estado.visitadas.size}/20 zonas`;
+    }
+
+    function publicarMensaje(texto) {
+      const limpio = texto.trim();
+      if (!limpio) return;
+      estado.burbujaTexto = limpio;
+      estado.burbujaTimer = 320;
+      mensajeConsolaEl.textContent = `${estado.nombre}: ${limpio}`;
+    }
+
+    function irAZona(idZona, etiqueta) {
+      estado.zonaActual = idZona;
+      estado.visitadas.add(idZona);
+      estado.pinguino.destinoX = 0.5;
+      estado.pinguino.destinoY = 0.67;
+      estado.pinguino.moviendo = true;
+
+      if (idZona === "MUELLE") {
+        estado.peces += 1;
+        estado.tc += 5;
+        publicarMensaje("¡Pesqué un pez! 🐟 +5 TC");
+      } else if (idZona === "TIENDA") {
+        publicarMensaje("¡Mirando ropa y accesorios en la tienda! 🛍️");
+      } else if (idZona === "PUFS") {
+        publicarMensaje("¡Qué lindos pufs! 🐾");
+      } else if (idZona === "CAFETERIA") {
+        publicarMensaje("¡Un chocolate calentito! ☕❄️");
+      } else if (idZona === "PLAYA") {
+        publicarMensaje("¡Sol y olas en la playa! 🏖️");
+      } else {
+        publicarMensaje("¡De vuelta en la Plaza Nevado! ❄️");
+      }
+
+      mostrarToast(`${etiqueta || "📍"} ${idZona}`);
+      actualizarHud();
+    }
+
+    function hacerSaludo() {
+      estado.pinguino.accion = "saludar";
+      estado.pinguino.accionTimer = 95;
+      publicarMensaje("¡Hola a todos! 👋🐧");
+    }
+
+    function hacerBaile() {
+      estado.pinguino.accion = "bailar";
+      estado.pinguino.accionTimer = 140;
+      publicarMensaje("¡A bailar en la nieve! 💃🎶");
+    }
+
+    function hacerSalto() {
+      if (estado.pinguino.saltoZ <= 0.1) {
+        estado.pinguino.velSalto = 7.2;
+        publicarMensaje("¡Salto! ⬆️❄️");
+      }
+    }
+
+    function rectanguloPuerta(puerta) {
+      const h = estado.alto;
+      const w = estado.ancho;
+      const fachadaTop = h * 0.34;
+      const fachadaHeight = h * 0.23;
+      const pw = Math.max(76, Math.min(122, w * 0.095));
+      const ph = fachadaHeight * 0.54;
+      const px = w * puerta.nx - pw / 2;
+      const py = fachadaTop + fachadaHeight - ph - 4;
+      return { x: px, y: py, w: pw, h: ph };
+    }
+
+    function dibujarFondo(t) {
+      const w = estado.ancho;
+      const h = estado.alto;
+      const horizonteY = h * 0.54;
+
+      // Cielo invernal degradado según zona
+      const gradCielo = ctx.createLinearGradient(0, 0, 0, horizonteY);
+      if (estado.zonaActual === "PLAYA") {
+        gradCielo.addColorStop(0, "#0c4a6e");
+        gradCielo.addColorStop(1, "#7dd3fc");
+      } else if (estado.zonaActual === "CAFETERIA") {
+        gradCielo.addColorStop(0, "#312e81");
+        gradCielo.addColorStop(1, "#818cf8");
+      } else {
+        gradCielo.addColorStop(0, "#1e3a5f");
+        gradCielo.addColorStop(0.65, "#4f7cac");
+        gradCielo.addColorStop(1, "#b8d4ea");
+      }
+      ctx.fillStyle = gradCielo;
+      ctx.fillRect(0, 0, w, horizonteY);
+
+      // Montañas nevadas al fondo
+      const picos = [
+        { x: w * 0.12, y: h * 0.19, base: w * 0.28 },
+        { x: w * 0.34, y: h * 0.15, base: w * 0.34 },
+        { x: w * 0.66, y: h * 0.16, base: w * 0.34 },
+        { x: w * 0.88, y: h * 0.21, base: w * 0.28 }
+      ];
+
+      for (const pico of picos) {
+        ctx.beginPath();
+        ctx.moveTo(pico.x - pico.base * 0.55, horizonteY);
+        ctx.lineTo(pico.x, pico.y);
+        ctx.lineTo(pico.x + pico.base * 0.55, horizonteY);
+        ctx.closePath();
+        ctx.fillStyle = "#5c7a99";
+        ctx.fill();
+
+        // Nieve en la cima
+        ctx.beginPath();
+        const nieveH = (horizonteY - pico.y) * 0.44;
+        ctx.moveTo(pico.x - pico.base * 0.24, pico.y + nieveH);
+        ctx.lineTo(pico.x, pico.y);
+        ctx.lineTo(pico.x + pico.base * 0.24, pico.y + nieveH);
+        ctx.lineTo(pico.x + pico.base * 0.1, pico.y + nieveH * 0.82);
+        ctx.lineTo(pico.x, pico.y + nieveH * 1.05);
+        ctx.lineTo(pico.x - pico.base * 0.1, pico.y + nieveH * 0.82);
+        ctx.closePath();
+        ctx.fillStyle = "#f1f5f9";
+        ctx.fill();
+      }
+
+      // Suelo nevado de la plaza
+      const gradSuelo = ctx.createLinearGradient(0, horizonteY, 0, h);
+      gradSuelo.addColorStop(0, "#dce7f2");
+      gradSuelo.addColorStop(1, "#eef5fb");
+      ctx.fillStyle = gradSuelo;
+      ctx.fillRect(0, horizonteY, w, h - horizonteY);
+
+      // Edificio principal de portales
+      const fX = w * 0.11;
+      const fY = h * 0.34;
+      const fW = w * 0.78;
+      const fH = h * 0.23;
+
+      // Techo inclinado nevado
+      ctx.beginPath();
+      ctx.moveTo(fX - 18, fY);
+      ctx.lineTo(w * 0.5, fY - h * 0.065);
+      ctx.lineTo(fX + fW + 18, fY);
+      ctx.closePath();
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fill();
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Fachada marrón cálida
+      ctx.fillStyle = "#7c3f2b";
+      ctx.fillRect(fX, fY, fW, fH);
+      ctx.strokeStyle = "#451f14";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(fX, fY, fW, fH);
+
+      // Puertas y carteles de zona
+      for (const p of estado.puertas) {
+        const r = rectanguloPuerta(p);
+
+        // Cartel superior
+        const cartelW = Math.max(66, r.w * 0.94);
+        const cartelH = 22;
+        const cartelX = r.x + (r.w - cartelW) / 2;
+        const cartelY = r.y - cartelH - 6;
+
+        ctx.fillStyle = "#0f172a";
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(cartelX, cartelY, cartelW, cartelH, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "700 10.5px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`${p.emoji} ${p.nombre}`, cartelX + cartelW / 2, cartelY + cartelH / 2 + 0.5);
+
+        // Puerta con marco de neón suave
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(r.x, r.y, r.w, r.h);
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(r.x, r.y, r.w, r.h);
+
+        // Ventanita superior en la puerta
+        ctx.fillStyle = "rgba(253, 224, 71, 0.75)";
+        ctx.fillRect(r.x + r.w * 0.2, r.y + r.h * 0.16, r.w * 0.6, r.h * 0.25);
+      }
+
+      // Fuente central en la plaza
+      const fx = w * 0.5;
+      const fy = h * 0.65;
+      const rx = Math.max(46, w * 0.058);
+      const ry = Math.max(16, h * 0.025);
+
+      // Sombra y borde exterior de la fuente
+      ctx.beginPath();
+      ctx.ellipse(fx, fy + 4, rx + 6, ry + 4, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.18)";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(fx, fy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#64748b";
+      ctx.stroke();
+
+      // Ondas animadas del agua
+      const onda = ((t * 0.025) % 1);
+      ctx.beginPath();
+      ctx.ellipse(fx, fy, rx * (0.25 + onda * 0.55), ry * (0.25 + onda * 0.55), 0, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(255, 255, 255, ${0.75 - onda * 0.65})`;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Pedestal y chorrito central
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillRect(fx - 5, fy - 18, 10, 18);
+      ctx.beginPath();
+      ctx.moveTo(fx, fy - 18);
+      ctx.quadraticCurveTo(fx - 10, fy - 30, fx - 16, fy - 4);
+      ctx.moveTo(fx, fy - 18);
+      ctx.quadraticCurveTo(fx + 10, fy - 30, fx + 16, fy - 4);
+      ctx.strokeStyle = "#e0f2fe";
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Bancas a izquierda y derecha
+      dibujarBanca(w * 0.34, h * 0.69);
+      dibujarBanca(w * 0.64, h * 0.69);
+
+      // Farolas cálidas
+      dibujarFarola(w * 0.25, horizonteY + 8, t);
+      dibujarFarola(w * 0.75, horizonteY + 8, t);
+
+      // Pinos nevados a los lados
+      dibujarPino(w * 0.055, horizonteY + 14, 1.05);
+      dibujarPino(w * 0.945, horizonteY + 14, 1.05);
+    }
+
+    function dibujarBanca(x, y) {
+      ctx.save();
+      ctx.fillStyle = "rgba(15, 23, 42, 0.16)";
+      ctx.beginPath();
+      ctx.ellipse(x, y + 11, 28, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Patas
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(x - 20, y - 2, 4, 12);
+      ctx.fillRect(x + 16, y - 2, 4, 12);
+
+      // Asiento y respaldo de madera
+      ctx.fillStyle = "#b45309";
+      ctx.fillRect(x - 25, y - 6, 50, 6);
+      ctx.fillRect(x - 25, y - 15, 50, 5);
+      ctx.restore();
+    }
+
+    function dibujarFarola(x, y, t) {
+      ctx.save();
+      const brillo = 0.22 + Math.sin(t * 0.05) * 0.03;
+      const halo = ctx.createRadialGradient(x, y - 58, 2, x, y - 58, 46);
+      halo.addColorStop(0, `rgba(253, 224, 71, ${brillo + 0.25})`);
+      halo.addColorStop(1, "rgba(253, 224, 71, 0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(x, y - 58, 46, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(x, y + 6);
+      ctx.lineTo(x, y - 54);
+      ctx.stroke();
+
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.arc(x, y - 58, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function dibujarPino(x, y, escala) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(escala, escala);
+
+      ctx.fillStyle = "#5c3a21";
+      ctx.fillRect(-5, -14, 10, 16);
+
+      const capas = [
+        { top: -78, w: 30, h: 30 },
+        { top: -58, w: 38, h: 32 },
+        { top: -38, w: 46, h: 32 }
+      ];
+
+      for (const c of capas) {
+        ctx.beginPath();
+        ctx.moveTo(0, c.top);
+        ctx.lineTo(-c.w, c.top + c.h);
+        ctx.lineTo(c.w, c.top + c.h);
+        ctx.closePath();
+        ctx.fillStyle = "#166534";
+        ctx.fill();
+
+        // Capucha de nieve en el pino
+        ctx.beginPath();
+        ctx.moveTo(0, c.top);
+        ctx.lineTo(-c.w * 0.55, c.top + c.h * 0.42);
+        ctx.lineTo(-c.w * 0.2, c.top + c.h * 0.34);
+        ctx.lineTo(0, c.top + c.h * 0.48);
+        ctx.lineTo(c.w * 0.2, c.top + c.h * 0.34);
+        ctx.lineTo(c.w * 0.55, c.top + c.h * 0.42);
+        ctx.closePath();
+        ctx.fillStyle = "#f8fafc";
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    // Pingüino Tux redibujado con anatomía limpia y expresión clara
+    function dibujarPinguino(t) {
+      const p = estado.pinguino;
+      const px = p.x * estado.ancho;
+      const py = p.y * estado.alto - p.saltoZ;
+
+      const balanceoPaso = p.moviendo ? Math.sin(p.pasoFase) * 3.5 : 0;
+      const reboteBaile = p.accion === "bailar" ? Math.abs(Math.sin(t * 0.22)) * 8 : 0;
+      const inclinacionBaile = p.accion === "bailar" ? Math.sin(t * 0.22) * 0.18 : 0;
+
+      ctx.save();
+
+      // Sombra en la nieve (se mantiene en el suelo)
+      ctx.fillStyle = "rgba(15, 23, 42, 0.22)";
+      ctx.beginPath();
+      ctx.ellipse(p.x * estado.ancho, p.y * estado.alto + 22, 22, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.translate(px, py - reboteBaile);
+      ctx.rotate(inclinacionBaile);
+
+      // Nombre encima del pingüino
+      ctx.font = "700 13px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.85)";
+      ctx.strokeText(estado.nombre, 0, -48);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(estado.nombre, 0, -48);
+
+      // Patas naranjas (izquierda y derecha) con movimiento de paso
+      const pataIzqOffset = p.moviendo ? Math.sin(p.pasoFase) * 5 : 0;
+      const pataDerOffset = p.moviendo ? -Math.sin(p.pasoFase) * 5 : 0;
+
+      ctx.fillStyle = "#f97316";
+      ctx.beginPath();
+      ctx.ellipse(-9 + pataIzqOffset, 19, 8, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(9 + pataDerOffset, 19, 8, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Aletas negras
+      ctx.fillStyle = "#0f172a";
+      let anguloIzq = 0.28 + balanceoPaso * 0.04;
+      let anguloDer = -0.28 - balanceoPaso * 0.04;
+
+      if (p.accion === "saludar") {
+        anguloDer = -1.15 + Math.sin(t * 0.45) * 0.35;
+      } else if (p.accion === "bailar") {
+        anguloIzq = 0.75 + Math.sin(t * 0.35) * 0.35;
+        anguloDer = -0.75 - Math.sin(t * 0.35) * 0.35;
+      }
+
+      // Aleta izquierda
+      ctx.save();
+      ctx.translate(-17, -4);
+      ctx.rotate(anguloIzq);
+      ctx.beginPath();
+      ctx.ellipse(-5, 6, 5.5, 13, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Aleta derecha
+      ctx.save();
+      ctx.translate(17, -4);
+      ctx.rotate(anguloDer);
+      ctx.beginPath();
+      ctx.ellipse(5, 6, 5.5, 13, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Cuerpo principal negro de Tux
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.ellipse(0, -4, 19, 23, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Barriga blanca limpia
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.ellipse(0, 1, 13.5, 16.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cabeza ligeramente desplazada hacia la dirección de avance
+      const dirX = p.dir * 2.2;
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(dirX, -23, 14.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Manchas blancas alrededor de los ojos (estilo Tux clásico)
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.ellipse(dirX - 5.2, -25, 4.6, 5.6, -0.1, 0, Math.PI * 2);
+      ctx.ellipse(dirX + 5.2, -25, 4.6, 5.6, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pupilas negras
+      ctx.fillStyle = "#090d16";
+      ctx.beginPath();
+      ctx.arc(dirX - 4.5 + p.dir * 1.1, -25, 2.3, 0, Math.PI * 2);
+      ctx.arc(dirX + 5.9 + p.dir * 1.1, -25, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Brillo en los ojos
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(dirX - 5.2 + p.dir * 1.1, -26, 0.9, 0, Math.PI * 2);
+      ctx.arc(dirX + 5.2 + p.dir * 1.1, -26, 0.9, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pico naranja definido
+      ctx.fillStyle = "#fb923c";
+      ctx.beginPath();
+      ctx.moveTo(dirX - 6.5, -20.5);
+      ctx.lineTo(dirX + 6.5, -20.5);
+      ctx.lineTo(dirX, -14.5);
+      ctx.closePath();
+      ctx.fill();
+
+      // Bocadillo de chat sobre Tux
+      if (estado.burbujaTexto && estado.burbujaTimer > 0) {
+        ctx.font = "600 12.5px 'Segoe UI', sans-serif";
+        const textoMedido = ctx.measureText(estado.burbujaTexto).width;
+        const bw = Math.max(76, Math.min(250, textoMedido + 22));
+        const bh = 28;
+        const bx = -bw / 2;
+        const by = -86;
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+        ctx.strokeStyle = "#0284c7";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 9);
+        ctx.fill();
+        ctx.stroke();
+
+        // Punta del bocadillo
+        ctx.beginPath();
+        ctx.moveTo(-5, by + bh);
+        ctx.lineTo(5, by + bh);
+        ctx.lineTo(0, by + bh + 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(estado.burbujaTexto, 0, by + bh / 2 + 0.5);
+      }
+
+      ctx.restore();
+    }
+
+    function dibujarNieve() {
+      ctx.save();
+      for (const c of estado.copos) {
+        c.y += c.v;
+        c.x += c.deriva;
+        if (c.y > 1.02) {
+          c.y = -0.02;
+          c.x = Math.random();
+        }
+        if (c.x < 0) c.x = 1;
+        if (c.x > 1) c.x = 0;
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+        ctx.beginPath();
+        ctx.arc(c.x * estado.ancho, c.y * estado.alto, c.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function actualizarLogica() {
+      const p = estado.pinguino;
+      const dx = p.destinoX - p.x;
+      const dy = p.destinoY - p.y;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist > 0.004) {
+        const vel = 0.0042;
+        p.x += (dx / dist) * Math.min(vel, dist);
+        p.y += (dy / dist) * Math.min(vel, dist);
+        if (Math.abs(dx) > 0.001) {
+          p.dir = dx >= 0 ? 1 : -1;
+        }
+        p.pasoFase += 0.24;
+        p.moviendo = true;
+      } else {
+        p.moviendo = false;
+      }
+
+      if (p.accionTimer > 0) {
+        p.accionTimer -= 1;
+        if (p.accionTimer <= 0) {
+          p.accion = null;
+        }
+      }
+
+      if (p.saltoZ > 0 || p.velSalto > 0) {
+        p.saltoZ += p.velSalto;
+        p.velSalto -= 0.42;
+        if (p.saltoZ <= 0) {
+          p.saltoZ = 0;
+          p.velSalto = 0;
+        }
+      }
+
+      if (estado.burbujaTimer > 0) {
+        estado.burbujaTimer -= 1;
+      }
+    }
+
+    let cuadro = 0;
+    function bucle() {
+      cuadro += 1;
+      actualizarLogica();
+      ctx.clearRect(0, 0, estado.ancho, estado.alto);
+      dibujarFondo(cuadro);
+      dibujarPinguino(cuadro);
+      dibujarNieve();
+      requestAnimationFrame(bucle);
+    }
+
+    // Interacción en el lienzo
+    canvas.addEventListener("click", (ev) => {
+      const rect = canvas.getBoundingClientRect();
+      const clickX = ev.clientX - rect.left;
+      const clickY = ev.clientY - rect.top;
+
+      // Comprobar si se pulsó alguna puerta
+      for (const puerta of estado.puertas) {
+        const r = rectanguloPuerta(puerta);
+        if (clickX >= r.x && clickX <= r.x + r.w && clickY >= r.y && clickY <= r.y + r.h + 24) {
+          irAZona(puerta.id, puerta.emoji);
+          return;
+        }
+      }
+
+      // Mover a Tux dentro de la zona caminable (entre horizonte y barra inferior)
+      const nx = Math.max(0.08, Math.min(0.92, clickX / estado.ancho));
+      const ny = Math.max(0.57, Math.min(0.86, clickY / estado.alto));
+      estado.pinguino.destinoX = nx;
+      estado.pinguino.destinoY = ny;
+    });
+
+    // Botones de la barra inferior
+    document.getElementById("btn-plaza").addEventListener("click", () => irAZona("PLAZA", "❄️"));
+    document.getElementById("btn-tienda").addEventListener("click", () => irAZona("TIENDA", "🛍️"));
+    document.getElementById("btn-saludar").addEventListener("click", hacerSaludo);
+    document.getElementById("btn-bailar").addEventListener("click", hacerBaile);
+
+    function enviarDesdeInput() {
+      publicarMensaje(inputChatEl.value);
+      inputChatEl.value = "";
+    }
+
+    document.getElementById("btn-enviar").addEventListener("click", enviarDesdeInput);
+    inputChatEl.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") {
+        enviarDesdeInput();
+      }
+    });
+
+    // Atajos de teclado [5] Pesca y [6] Salto
+    window.addEventListener("keydown", (ev) => {
+      if (document.activeElement === inputChatEl) return;
+      if (ev.key === "5") {
+        irAZona("MUELLE", "🎣");
+      } else if (ev.key === "6") {
+        hacerSalto();
+      }
+    });
+
+    window.addEventListener("resize", ajustarTamano);
+
+    ajustarTamano();
+    actualizarHud();
+    bucle();
+  </script>
 </body>
 </html>
