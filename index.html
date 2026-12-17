@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🐧 ClubTux — Plaza Nevado</title>
+  <title>🐧 ClubTux</title>
   <style>
     * {
       box-sizing: border-box;
@@ -15,16 +15,22 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      background: #0b1220;
-      color: #f1f5f9;
+      background: #070d18;
+      color: #f8fafc;
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
     }
 
-    #escena {
+    #marco-juego {
       position: relative;
-      width: 100vw;
-      height: 100vh;
+      width: min(96vw, 1280px);
+      height: min(88vh, 720px);
+      border-radius: 14px;
+      border: 1px solid rgba(148, 197, 255, 0.25);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
       overflow: hidden;
       background: #102038;
     }
@@ -36,889 +42,764 @@
       cursor: pointer;
     }
 
-    /* Indicador superior derecho */
-    #hud-hallazgos {
+    /* Panel superior derecho */
+    #panel-hallazgos {
       position: absolute;
-      top: 14px;
-      right: 16px;
-      background: rgba(13, 24, 42, 0.78);
-      border: 1px solid rgba(148, 197, 255, 0.28);
-      border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 12px;
-      line-height: 1.45;
+      top: 12px;
+      right: 14px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 11.5px;
+      line-height: 1.4;
       color: #e2e8f0;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(6px);
       pointer-events: none;
-      max-width: 340px;
       z-index: 10;
     }
 
-    #hud-hallazgos .titulo {
-      font-weight: 700;
+    #panel-hallazgos strong {
       color: #93c5fd;
-      letter-spacing: 0.4px;
-    }
-
-    #hud-hallazgos .sub {
-      color: #cbd5e1;
-      font-size: 11.5px;
     }
 
     /* Consola inferior izquierda */
-    #oxygen-console {
+    #consola-oxygen {
       position: absolute;
-      left: 16px;
-      bottom: 64px;
-      width: 265px;
-      background: rgba(15, 25, 42, 0.72);
-      border: 1px solid rgba(125, 211, 252, 0.25);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 12px;
-      line-height: 1.4;
+      left: 14px;
+      bottom: 58px;
+      width: 260px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 11.5px;
+      line-height: 1.38;
       color: #e2e8f0;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(6px);
       pointer-events: none;
       z-index: 10;
     }
 
-    #oxygen-console .cabecera {
-      font-size: 10.5px;
+    #consola-oxygen .cabecera {
+      font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.6px;
       color: #7dd3fc;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
-    #oxygen-console .estado {
-      color: #bae6fd;
+    #consola-oxygen .linea {
+      color: #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    #oxygen-console .mensaje {
-      color: #f8fafc;
-      font-weight: 600;
-      margin-top: 2px;
-      word-break: break-word;
-    }
-
-    /* Barra inferior clásica */
-    #barra-inferior {
+    /* Barra inferior ancha y alineada */
+    #barra-chat {
       position: absolute;
       left: 0;
       right: 0;
       bottom: 0;
-      height: 50px;
-      background: rgba(12, 20, 34, 0.88);
-      border-top: 1px solid rgba(148, 163, 184, 0.24);
+      height: 46px;
+      background: rgba(15, 23, 42, 0.9);
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      backdrop-filter: blur(10px);
+      gap: 7px;
+      padding: 6px 10px;
+      backdrop-filter: blur(8px);
       z-index: 20;
     }
 
-    #monedas-tc {
+    #contador-tc {
       background: rgba(250, 204, 21, 0.14);
-      border: 1px solid rgba(250, 204, 21, 0.4);
+      border: 1px solid rgba(250, 204, 21, 0.38);
       color: #fde047;
       font-weight: 700;
-      font-size: 13px;
-      padding: 6px 11px;
-      border-radius: 8px;
+      font-size: 12.5px;
+      padding: 5px 10px;
+      border-radius: 7px;
       white-space: nowrap;
     }
 
-    .btn-hud {
-      background: rgba(30, 46, 72, 0.9);
-      border: 1px solid rgba(148, 197, 255, 0.28);
+    .btn-accion {
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid rgba(148, 197, 255, 0.26);
       color: #f8fafc;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 8px;
+      padding: 5px 11px;
+      border-radius: 7px;
       cursor: pointer;
       white-space: nowrap;
-      transition: transform 0.08s ease, background 0.15s ease;
     }
 
-    .btn-hud:hover {
-      background: rgba(51, 78, 120, 0.95);
+    .btn-accion:hover {
+      background: rgba(51, 65, 85, 0.98);
     }
 
-    .btn-hud:active {
+    .btn-accion:active {
       transform: translateY(1px);
     }
 
-    #input-chat {
+    #texto-chat {
       flex: 1;
-      min-width: 140px;
-      height: 34px;
-      border-radius: 8px;
+      min-width: 120px;
+      height: 32px;
+      border-radius: 7px;
       border: 1px solid rgba(148, 163, 184, 0.35);
-      background: rgba(241, 245, 249, 0.95);
+      background: rgba(248, 250, 252, 0.96);
       color: #0f172a;
-      font-size: 13px;
-      padding: 0 11px;
+      font-size: 12.5px;
+      padding: 0 10px;
       outline: none;
       user-select: text;
     }
 
-    #input-chat:focus {
+    #texto-chat:focus {
       border-color: #38bdf8;
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
     }
 
-    #btn-enviar {
+    #boton-enviar {
       background: #0284c7;
       border: 1px solid #38bdf8;
       color: #ffffff;
       font-weight: 700;
-      font-size: 13px;
-      padding: 6px 14px;
-      border-radius: 8px;
+      font-size: 12.5px;
+      padding: 5px 13px;
+      border-radius: 7px;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    #btn-enviar:hover {
+    #boton-enviar:hover {
       background: #0369a1;
-    }
-
-    /* Aviso flotante de zona */
-    #toast-zona {
-      position: absolute;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(125, 211, 252, 0.35);
-      color: #f8fafc;
-      padding: 7px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-      z-index: 15;
-    }
-
-    #toast-zona.visible {
-      opacity: 1;
     }
   </style>
 </head>
 <body>
-  <div id="escena">
-    <canvas id="lienzo"></canvas>
+  <div id="marco-juego">
+    <canvas id="canvas-juego"></canvas>
 
-    <div id="toast-zona">❄️ Plaza Nevado</div>
-
-    <div id="hud-hallazgos">
-      <div class="titulo" id="txt-hallazgos">🧭 HALLAZGOS: 1 · PECES: 0 · Chispa</div>
-      <div class="sub" id="txt-zonas-lista">Puertas, Fuente, Pufs, Mascotas, Pesca [5] o Salto [6]</div>
+    <div id="panel-hallazgos">
+      <div id="linea-stats"><strong>◆ HALLAZGOS: 0 · PECES: 0 · Chispa ✨</strong></div>
+      <div id="linea-ayuda">Puertas, Fuente, Pufs, Mascotas, Pesca [5] o Salto [6]</div>
     </div>
 
-    <div id="oxygen-console">
-      <div class="cabecera">🐧 OXYGEN CONSOLE</div>
-      <div class="estado" id="estado-consola">Oxygen: 20 zonas, pufs, mascotas, bail...</div>
-      <div class="mensaje" id="mensaje-consola">Mateo: ¡Hola, Mateo! 👋</div>
+    <div id="consola-oxygen">
+      <div class="cabecera">◆ OXYGEN CONSOLE</div>
+      <div class="linea" id="log-1">Oxygen: 20 zonas, pufs, mascotas, bail...</div>
+      <div class="linea" id="log-2">mateo: ¡Hola! 🐧</div>
     </div>
 
-    <div id="barra-inferior">
-      <div id="monedas-tc">🪙 <span id="valor-tc">107</span> TC</div>
-      <button class="btn-hud" id="btn-plaza" type="button">❄️ Plaza</button>
-      <button class="btn-hud" id="btn-tienda" type="button">🛍️ Tienda</button>
-      <button class="btn-hud" id="btn-saludar" type="button">👋 Saludar</button>
-      <button class="btn-hud" id="btn-bailar" type="button">💃 Bailar</button>
-      <input id="input-chat" type="text" maxlength="120" placeholder="💬 Escribe un mensaje..." autocomplete="off" />
-      <button id="btn-enviar" type="button">Enviar</button>
+    <div id="barra-chat">
+      <div id="contador-tc">🪙 <span id="num-tc">100</span> TC</div>
+      <button class="btn-accion" id="btn-cafeteria" type="button">☕ Cafetería</button>
+      <button class="btn-accion" id="btn-tienda" type="button">🛍️ Tienda</button>
+      <button class="btn-accion" id="btn-saludar" type="button">👋 Saludar</button>
+      <button class="btn-accion" id="btn-bailar" type="button">💃 Bailar</button>
+      <input id="texto-chat" type="text" maxlength="110" placeholder="💬 Escribe un mensaje..." autocomplete="off" />
+      <button id="boton-enviar" type="button">Enviar</button>
     </div>
   </div>
 
   <script>
-    const canvas = document.getElementById("lienzo");
+    const marco = document.getElementById("marco-juego");
+    const canvas = document.getElementById("canvas-juego");
     const ctx = canvas.getContext("2d");
 
-    const valorTcEl = document.getElementById("valor-tc");
-    const txtHallazgosEl = document.getElementById("txt-hallazgos");
-    const txtZonasListaEl = document.getElementById("txt-zonas-lista");
-    const estadoConsolaEl = document.getElementById("estado-consola");
-    const mensajeConsolaEl = document.getElementById("mensaje-consola");
-    const inputChatEl = document.getElementById("input-chat");
-    const toastZonaEl = document.getElementById("toast-zona");
+    const numTcEl = document.getElementById("num-tc");
+    const lineaStatsEl = document.getElementById("linea-stats");
+    const lineaAyudaEl = document.getElementById("linea-ayuda");
+    const log1El = document.getElementById("log-1");
+    const log2El = document.getElementById("log-2");
+    const textoChatEl = document.getElementById("texto-chat");
 
-    const estado = {
-      ancho: window.innerWidth,
-      alto: window.innerHeight,
-      zonaActual: "PLAZA",
-      visitadas: new Set(["PLAZA"]),
+    const juego = {
+      w: 1000,
+      h: 600,
+      zona: "CAFETERIA",
+      visitadas: new Set(),
       peces: 0,
-      tc: 107,
-      nombre: "Mateo",
-      burbujaTexto: "¡Hola, Mateo! 👋",
-      burbujaTimer: 240,
-      pinguino: {
-        x: 0.63,
-        y: 0.66,
-        destinoX: 0.63,
-        destinoY: 0.66,
-        dir: 1, // 1 derecha, -1 izquierda
-        pasoFase: 0,
+      tc: 100,
+      nombre: "mateo",
+      burbuja: "",
+      burbujaTiempo: 0,
+      tux: {
+        x: 0.44,
+        y: 0.67,
+        tx: 0.44,
+        ty: 0.67,
+        dir: 1,
+        paso: 0,
         moviendo: false,
-        accion: null, // 'saludar' | 'bailar' | null
-        accionTimer: 0,
-        saltoZ: 0,
+        accion: null,
+        accionTiempo: 0,
+        salto: 0,
         velSalto: 0
       },
-      copos: Array.from({ length: 65 }, () => ({
+      copos: Array.from({ length: 55 }, () => ({
         x: Math.random(),
         y: Math.random(),
-        r: 1.4 + Math.random() * 2.4,
-        v: 0.0005 + Math.random() * 0.0009,
-        deriva: (Math.random() - 0.5) * 0.0005
-      })),
-      puertas: [
-        { id: "TIENDA", nombre: "TIENDA", emoji: "🛍️", color: "#fb7185", nx: 0.175 },
-        { id: "PUFS", nombre: "PUFS", emoji: "🐾", color: "#38bdf8", nx: 0.305 },
-        { id: "CAFETERIA", nombre: "CAFETERÍA", emoji: "☕", color: "#facc15", nx: 0.435 },
-        { id: "CENTRO", nombre: "CENTRO", emoji: "🏛️", color: "#c084fc", nx: 0.565 },
-        { id: "MUELLE", nombre: "MUELLE", emoji: "🎣", color: "#4ade80", nx: 0.695 },
-        { id: "PLAYA", nombre: "PLAYA", emoji: "🏖️", color: "#2dd4bf", nx: 0.825 }
-      ]
+        r: 1.3 + Math.random() * 2.1,
+        vy: 0.00045 + Math.random() * 0.0008,
+        vx: (Math.random() - 0.5) * 0.0004
+      }))
     };
 
-    function ajustarTamano() {
+    function redimensionar() {
+      const rect = marco.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
-      estado.ancho = window.innerWidth;
-      estado.alto = window.innerHeight;
-      canvas.width = Math.floor(estado.ancho * dpr);
-      canvas.height = Math.floor(estado.alto * dpr);
+      juego.w = Math.max(320, rect.width);
+      juego.h = Math.max(240, rect.height);
+      canvas.width = Math.floor(juego.w * dpr);
+      canvas.height = Math.floor(juego.h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function mostrarToast(texto) {
-      toastZonaEl.textContent = texto;
-      toastZonaEl.classList.add("visible");
-      clearTimeout(mostrarToast._t);
-      mostrarToast._t = setTimeout(() => {
-        toastZonaEl.classList.remove("visible");
-      }, 1800);
+    function escribirLog(texto) {
+      log1El.textContent = log2El.textContent;
+      log2El.textContent = texto;
     }
 
-    function actualizarHud() {
-      valorTcEl.textContent = estado.tc;
-      txtHallazgosEl.textContent = `🧭 HALLAZGOS: ${estado.visitadas.size} · PECES: ${estado.peces} · Chispa ✨`;
-      txtZonasListaEl.textContent = `Zona: ${estado.zonaActual} · Puertas, Fuente, Pufs, Mascotas, Pesca [5] o Salto [6]`;
-      estadoConsolaEl.textContent = `Oxygen: ${estado.zonaActual.toLowerCase()} activa · ${estado.visitadas.size}/20 zonas`;
+    function actualizarContadores() {
+      numTcEl.textContent = juego.tc;
+      lineaStatsEl.innerHTML = `<strong>◆ HALLAZGOS: ${juego.visitadas.size} · PECES: ${juego.peces} · Chispa ✨</strong>`;
     }
 
-    function publicarMensaje(texto) {
-      const limpio = texto.trim();
+    function decir(msg) {
+      const limpio = msg.trim();
       if (!limpio) return;
-      estado.burbujaTexto = limpio;
-      estado.burbujaTimer = 320;
-      mensajeConsolaEl.textContent = `${estado.nombre}: ${limpio}`;
+      juego.burbuja = limpio;
+      juego.burbujaTiempo = 300;
+      escribirLog(`${juego.nombre}: ${limpio}`);
     }
 
-    function irAZona(idZona, etiqueta) {
-      estado.zonaActual = idZona;
-      estado.visitadas.add(idZona);
-      estado.pinguino.destinoX = 0.5;
-      estado.pinguino.destinoY = 0.67;
-      estado.pinguino.moviendo = true;
+    function cambiarZona(nuevaZona, etiqueta, destinoX = 0.5, destinoY = 0.69) {
+      juego.zona = nuevaZona;
+      juego.visitadas.add(nuevaZona);
+      juego.tux.tx = destinoX;
+      juego.tux.ty = destinoY;
 
-      if (idZona === "MUELLE") {
-        estado.peces += 1;
-        estado.tc += 5;
-        publicarMensaje("¡Pesqué un pez! 🐟 +5 TC");
-      } else if (idZona === "TIENDA") {
-        publicarMensaje("¡Mirando ropa y accesorios en la tienda! 🛍️");
-      } else if (idZona === "PUFS") {
-        publicarMensaje("¡Qué lindos pufs! 🐾");
-      } else if (idZona === "CAFETERIA") {
-        publicarMensaje("¡Un chocolate calentito! ☕❄️");
-      } else if (idZona === "PLAYA") {
-        publicarMensaje("¡Sol y olas en la playa! 🏖️");
+      if (nuevaZona === "MUELLE") {
+        juego.peces += 1;
+        juego.tc += 5;
+        decir("¡Pesqué un pez! 🐟 +5 TC");
+      } else if (nuevaZona === "CAFETERIA") {
+        decir("Entraste a ☕ Cafetería");
+      } else if (nuevaZona === "TIENDA") {
+        decir("Entraste a 🛍️ Tienda");
+      } else if (nuevaZona === "PLAZA") {
+        decir("Volviste a ❄️ Plaza");
       } else {
-        publicarMensaje("¡De vuelta en la Plaza Nevado! ❄️");
+        decir(`Entraste a ${etiqueta || ""} ${nuevaZona}`);
       }
 
-      mostrarToast(`${etiqueta || "📍"} ${idZona}`);
-      actualizarHud();
+      lineaAyudaEl.textContent =
+        nuevaZona === "CAFETERIA"
+          ? "Pide del menú o pulsa [5] para preparar pedidos"
+          : "Puertas, Fuente, Pufs, Mascotas, Pesca [5] o Salto [6]";
+
+      actualizarContadores();
     }
 
-    function hacerSaludo() {
-      estado.pinguino.accion = "saludar";
-      estado.pinguino.accionTimer = 95;
-      publicarMensaje("¡Hola a todos! 👋🐧");
+    function activarSaludo() {
+      juego.tux.accion = "saludar";
+      juego.tux.accionTiempo = 90;
+      decir("¡Hola! 👋🐧");
     }
 
-    function hacerBaile() {
-      estado.pinguino.accion = "bailar";
-      estado.pinguino.accionTimer = 140;
-      publicarMensaje("¡A bailar en la nieve! 💃🎶");
+    function activarBaile() {
+      juego.tux.accion = "bailar";
+      juego.tux.accionTiempo = 135;
+      decir("¡A bailar! 💃🎶");
     }
 
-    function hacerSalto() {
-      if (estado.pinguino.saltoZ <= 0.1) {
-        estado.pinguino.velSalto = 7.2;
-        publicarMensaje("¡Salto! ⬆️❄️");
+    function activarSalto() {
+      if (juego.tux.salto <= 0.1) {
+        juego.tux.velSalto = 7;
+        decir("¡Salto! ⬆️❄️");
       }
     }
 
-    function rectanguloPuerta(puerta) {
-      const h = estado.alto;
-      const w = estado.ancho;
-      const fachadaTop = h * 0.34;
-      const fachadaHeight = h * 0.23;
-      const pw = Math.max(76, Math.min(122, w * 0.095));
-      const ph = fachadaHeight * 0.54;
-      const px = w * puerta.nx - pw / 2;
-      const py = fachadaTop + fachadaHeight - ph - 4;
+    function puertaCentroRect() {
+      const pw = Math.max(76, juego.w * 0.085);
+      const ph = Math.max(66, juego.h * 0.135);
+      const px = juego.w * 0.39 - pw / 2;
+      const py = juego.h * 0.515 - ph;
       return { x: px, y: py, w: pw, h: ph };
     }
 
-    function dibujarFondo(t) {
-      const w = estado.ancho;
-      const h = estado.alto;
-      const horizonteY = h * 0.54;
+    function barraCafeteriaRect() {
+      const bw = Math.min(430, juego.w * 0.44);
+      const bh = 26;
+      const bx = juego.w * 0.43 - bw / 2;
+      const by = juego.h * 0.575;
+      return { x: bx, y: by, w: bw, h: bh };
+    }
 
-      // Cielo invernal degradado según zona
-      const gradCielo = ctx.createLinearGradient(0, 0, 0, horizonteY);
-      if (estado.zonaActual === "PLAYA") {
-        gradCielo.addColorStop(0, "#0c4a6e");
-        gradCielo.addColorStop(1, "#7dd3fc");
-      } else if (estado.zonaActual === "CAFETERIA") {
-        gradCielo.addColorStop(0, "#312e81");
-        gradCielo.addColorStop(1, "#818cf8");
-      } else {
-        gradCielo.addColorStop(0, "#1e3a5f");
-        gradCielo.addColorStop(0.65, "#4f7cac");
-        gradCielo.addColorStop(1, "#b8d4ea");
-      }
-      ctx.fillStyle = gradCielo;
-      ctx.fillRect(0, 0, w, horizonteY);
+    function dibujarEscenario(t) {
+      const w = juego.w;
+      const h = juego.h;
+      const paredH = h * 0.525;
 
-      // Montañas nevadas al fondo
-      const picos = [
-        { x: w * 0.12, y: h * 0.19, base: w * 0.28 },
-        { x: w * 0.34, y: h * 0.15, base: w * 0.34 },
-        { x: w * 0.66, y: h * 0.16, base: w * 0.34 },
-        { x: w * 0.88, y: h * 0.21, base: w * 0.28 }
-      ];
+      ctx.fillStyle = "#47372a";
+      ctx.fillRect(0, 0, w, paredH);
 
-      for (const pico of picos) {
-        ctx.beginPath();
-        ctx.moveTo(pico.x - pico.base * 0.55, horizonteY);
-        ctx.lineTo(pico.x, pico.y);
-        ctx.lineTo(pico.x + pico.base * 0.55, horizonteY);
-        ctx.closePath();
-        ctx.fillStyle = "#5c7a99";
-        ctx.fill();
+      ctx.fillStyle = "#cfc2a7";
+      ctx.fillRect(0, paredH, w, h - paredH);
 
-        // Nieve en la cima
-        ctx.beginPath();
-        const nieveH = (horizonteY - pico.y) * 0.44;
-        ctx.moveTo(pico.x - pico.base * 0.24, pico.y + nieveH);
-        ctx.lineTo(pico.x, pico.y);
-        ctx.lineTo(pico.x + pico.base * 0.24, pico.y + nieveH);
-        ctx.lineTo(pico.x + pico.base * 0.1, pico.y + nieveH * 0.82);
-        ctx.lineTo(pico.x, pico.y + nieveH * 1.05);
-        ctx.lineTo(pico.x - pico.base * 0.1, pico.y + nieveH * 0.82);
-        ctx.closePath();
-        ctx.fillStyle = "#f1f5f9";
-        ctx.fill();
-      }
+      ctx.fillStyle = "#8a795d";
+      ctx.fillRect(0, paredH - 3, w, 3);
 
-      // Suelo nevado de la plaza
-      const gradSuelo = ctx.createLinearGradient(0, horizonteY, 0, h);
-      gradSuelo.addColorStop(0, "#dce7f2");
-      gradSuelo.addColorStop(1, "#eef5fb");
-      ctx.fillStyle = gradSuelo;
-      ctx.fillRect(0, horizonteY, w, h - horizonteY);
+      // Cartel izquierdo: MENÚ ALPINO
+      const m1x = w * 0.135;
+      const m1y = h * 0.255;
+      const m1w = Math.min(245, w * 0.235);
+      const m1h = Math.max(92, h * 0.165);
 
-      // Edificio principal de portales
-      const fX = w * 0.11;
-      const fY = h * 0.34;
-      const fW = w * 0.78;
-      const fH = h * 0.23;
-
-      // Techo inclinado nevado
-      ctx.beginPath();
-      ctx.moveTo(fX - 18, fY);
-      ctx.lineTo(w * 0.5, fY - h * 0.065);
-      ctx.lineTo(fX + fW + 18, fY);
-      ctx.closePath();
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fill();
-      ctx.strokeStyle = "#94a3b8";
+      ctx.fillStyle = "#2b241d";
+      ctx.strokeStyle = "#eab308";
       ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(m1x, m1y, m1w, m1h, 8);
+      ctx.fill();
       ctx.stroke();
 
-      // Fachada marrón cálida
-      ctx.fillStyle = "#7c3f2b";
-      ctx.fillRect(fX, fY, fW, fH);
-      ctx.strokeStyle = "#451f14";
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#f472b6";
+      ctx.font = "700 12px 'Segoe UI', sans-serif";
+      ctx.fillText("◈ MENÚ ALPINO", m1x + 14, m1y + 22);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "500 12px 'Segoe UI', sans-serif";
+      ctx.fillText("• Chocolate Caliente — 5 TC", m1x + 14, m1y + 44);
+      ctx.fillText("• Tarta de Fresa — 10 TC", m1x + 14, m1y + 63);
+      ctx.fillText("• Pedidos [5] — Gana TC", m1x + 14, m1y + 82);
+
+      // Cartel derecho: VITRINA & CAFÉ
+      const m2w = Math.min(245, w * 0.235);
+      const m2h = Math.max(92, h * 0.165);
+      const m2x = w * 0.65 - m2w / 2;
+      const m2y = h * 0.255;
+
+      ctx.fillStyle = "#2b241d";
+      ctx.strokeStyle = "#eab308";
       ctx.lineWidth = 2;
-      ctx.strokeRect(fX, fY, fW, fH);
-
-      // Puertas y carteles de zona
-      for (const p of estado.puertas) {
-        const r = rectanguloPuerta(p);
-
-        // Cartel superior
-        const cartelW = Math.max(66, r.w * 0.94);
-        const cartelH = 22;
-        const cartelX = r.x + (r.w - cartelW) / 2;
-        const cartelY = r.y - cartelH - 6;
-
-        ctx.fillStyle = "#0f172a";
-        ctx.strokeStyle = p.color;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(cartelX, cartelY, cartelW, cartelH, 5);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "700 10.5px 'Segoe UI', sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(`${p.emoji} ${p.nombre}`, cartelX + cartelW / 2, cartelY + cartelH / 2 + 0.5);
-
-        // Puerta con marco de neón suave
-        ctx.fillStyle = "#1e293b";
-        ctx.fillRect(r.x, r.y, r.w, r.h);
-        ctx.strokeStyle = p.color;
-        ctx.lineWidth = 3;
-        ctx.strokeRect(r.x, r.y, r.w, r.h);
-
-        // Ventanita superior en la puerta
-        ctx.fillStyle = "rgba(253, 224, 71, 0.75)";
-        ctx.fillRect(r.x + r.w * 0.2, r.y + r.h * 0.16, r.w * 0.6, r.h * 0.25);
-      }
-
-      // Fuente central en la plaza
-      const fx = w * 0.5;
-      const fy = h * 0.65;
-      const rx = Math.max(46, w * 0.058);
-      const ry = Math.max(16, h * 0.025);
-
-      // Sombra y borde exterior de la fuente
       ctx.beginPath();
-      ctx.ellipse(fx, fy + 4, rx + 6, ry + 4, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(15, 23, 42, 0.18)";
+      ctx.roundRect(m2x, m2y, m2w, m2h, 8);
       ctx.fill();
-
-      ctx.beginPath();
-      ctx.ellipse(fx, fy, rx, ry, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "#38bdf8";
-      ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = "#64748b";
       ctx.stroke();
 
-      // Ondas animadas del agua
-      const onda = ((t * 0.025) % 1);
-      ctx.beginPath();
-      ctx.ellipse(fx, fy, rx * (0.25 + onda * 0.55), ry * (0.25 + onda * 0.55), 0, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(255, 255, 255, ${0.75 - onda * 0.65})`;
+      ctx.fillStyle = "#fb923c";
+      ctx.font = "700 12px 'Segoe UI', sans-serif";
+      ctx.fillText("☕ VITRINA & CAFÉ", m2x + 14, m2y + 22);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "500 12px 'Segoe UI', sans-serif";
+      ctx.fillText("🍰 Tarta  🍫 Trufa  ☕ Exprés", m2x + 14, m2y + 46);
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillText("Vapor listo todo el día", m2x + 14, m2y + 68);
+
+      // Puerta central PLAZA
+      const p = puertaCentroRect();
+      ctx.fillStyle = "#293548";
+      ctx.fillRect(p.x, p.y, p.w, p.h);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(p.x, p.y, p.w, p.h);
+
+      const etW = 68;
+      const etH = 20;
+      const etX = p.x + p.w / 2 - etW / 2;
+      const etY = p.y - etH - 6;
+      ctx.fillStyle = "#1e3a5f";
+      ctx.strokeStyle = "#60a5fa";
       ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(etX, etY, etW, etH, 5);
+      ctx.fill();
       ctx.stroke();
 
-      // Pedestal y chorrito central
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillRect(fx - 5, fy - 18, 10, 18);
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "700 10.5px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("PLAZA", etX + etW / 2, etY + etH / 2 + 0.5);
+
+      // Barra de cafetería
+      const b = barraCafeteriaRect();
+      ctx.fillStyle = "#8a5a2b";
+      ctx.strokeStyle = "#eab308";
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(fx, fy - 18);
-      ctx.quadraticCurveTo(fx - 10, fy - 30, fx - 16, fy - 4);
-      ctx.moveTo(fx, fy - 18);
-      ctx.quadraticCurveTo(fx + 10, fy - 30, fx + 16, fy - 4);
-      ctx.strokeStyle = "#e0f2fe";
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-
-      // Bancas a izquierda y derecha
-      dibujarBanca(w * 0.34, h * 0.69);
-      dibujarBanca(w * 0.64, h * 0.69);
-
-      // Farolas cálidas
-      dibujarFarola(w * 0.25, horizonteY + 8, t);
-      dibujarFarola(w * 0.75, horizonteY + 8, t);
-
-      // Pinos nevados a los lados
-      dibujarPino(w * 0.055, horizonteY + 14, 1.05);
-      dibujarPino(w * 0.945, horizonteY + 14, 1.05);
-    }
-
-    function dibujarBanca(x, y) {
-      ctx.save();
-      ctx.fillStyle = "rgba(15, 23, 42, 0.16)";
-      ctx.beginPath();
-      ctx.ellipse(x, y + 11, 28, 6, 0, 0, Math.PI * 2);
+      ctx.roundRect(b.x, b.y, b.w, b.h, 13);
       ctx.fill();
-
-      // Patas
-      ctx.fillStyle = "#334155";
-      ctx.fillRect(x - 20, y - 2, 4, 12);
-      ctx.fillRect(x + 16, y - 2, 4, 12);
-
-      // Asiento y respaldo de madera
-      ctx.fillStyle = "#b45309";
-      ctx.fillRect(x - 25, y - 6, 50, 6);
-      ctx.fillRect(x - 25, y - 15, 50, 5);
-      ctx.restore();
-    }
-
-    function dibujarFarola(x, y, t) {
-      ctx.save();
-      const brillo = 0.22 + Math.sin(t * 0.05) * 0.03;
-      const halo = ctx.createRadialGradient(x, y - 58, 2, x, y - 58, 46);
-      halo.addColorStop(0, `rgba(253, 224, 71, ${brillo + 0.25})`);
-      halo.addColorStop(1, "rgba(253, 224, 71, 0)");
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(x, y - 58, 46, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = "#1e293b";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(x, y + 6);
-      ctx.lineTo(x, y - 54);
       ctx.stroke();
 
       ctx.fillStyle = "#fef08a";
-      ctx.beginPath();
-      ctx.arc(x, y - 58, 7, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
+      ctx.font = "700 11px 'Segoe UI', sans-serif";
+      ctx.fillText("BARRA DE CAFETERÍA · PULSA [5] PARA SERVIR PEDIDOS", b.x + b.w / 2, b.y + b.h / 2 + 0.5);
 
-    function dibujarPino(x, y, escala) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(escala, escala);
-
-      ctx.fillStyle = "#5c3a21";
-      ctx.fillRect(-5, -14, 10, 16);
-
-      const capas = [
-        { top: -78, w: 30, h: 30 },
-        { top: -58, w: 38, h: 32 },
-        { top: -38, w: 46, h: 32 }
-      ];
-
-      for (const c of capas) {
+      // Taburetes laterales
+      const tabY = h * 0.74;
+      for (const tx of [w * 0.185, w * 0.675]) {
+        ctx.fillStyle = "rgba(15, 23, 42, 0.16)";
         ctx.beginPath();
-        ctx.moveTo(0, c.top);
-        ctx.lineTo(-c.w, c.top + c.h);
-        ctx.lineTo(c.w, c.top + c.h);
-        ctx.closePath();
-        ctx.fillStyle = "#166534";
+        ctx.ellipse(tx, tabY + 7, 24, 6, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Capucha de nieve en el pino
+        ctx.fillStyle = "#7c3f1d";
         ctx.beginPath();
-        ctx.moveTo(0, c.top);
-        ctx.lineTo(-c.w * 0.55, c.top + c.h * 0.42);
-        ctx.lineTo(-c.w * 0.2, c.top + c.h * 0.34);
-        ctx.lineTo(0, c.top + c.h * 0.48);
-        ctx.lineTo(c.w * 0.2, c.top + c.h * 0.34);
-        ctx.lineTo(c.w * 0.55, c.top + c.h * 0.42);
-        ctx.closePath();
-        ctx.fillStyle = "#f8fafc";
+        ctx.ellipse(tx, tabY, 22, 7, 0, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = "#b45309";
+        ctx.lineWidth = 2;
+        ctx.stroke();
       }
-
-      ctx.restore();
     }
 
-    // Pingüino Tux redibujado con anatomía limpia y expresión clara
-    function dibujarPinguino(t) {
-      const p = estado.pinguino;
-      const px = p.x * estado.ancho;
-      const py = p.y * estado.alto - p.saltoZ;
+    // Personaje principal estilo Tux brillante/cristalino (basado en la imagen adjunta)
+    function dibujarTux(t) {
+      const px = juego.tux.x * juego.w;
+      const py = juego.tux.y * juego.h - juego.tux.salto;
 
-      const balanceoPaso = p.moviendo ? Math.sin(p.pasoFase) * 3.5 : 0;
-      const reboteBaile = p.accion === "bailar" ? Math.abs(Math.sin(t * 0.22)) * 8 : 0;
-      const inclinacionBaile = p.accion === "bailar" ? Math.sin(t * 0.22) * 0.18 : 0;
+      const balanceo = juego.tux.moviendo ? Math.sin(juego.tux.paso) * 2.5 : 0;
+      const reboteBaile = juego.tux.accion === "bailar" ? Math.abs(Math.sin(t * 0.22)) * 7 : 0;
+      const giroBaile = juego.tux.accion === "bailar" ? Math.sin(t * 0.22) * 0.14 : 0;
+      const ladearCabeza = juego.tux.accion === "saludar" ? Math.sin(t * 0.35) * 0.12 : 0;
 
       ctx.save();
 
-      // Sombra en la nieve (se mantiene en el suelo)
+      // Sombra suave en el suelo
       ctx.fillStyle = "rgba(15, 23, 42, 0.22)";
       ctx.beginPath();
-      ctx.ellipse(p.x * estado.ancho, p.y * estado.alto + 22, 22, 7, 0, 0, Math.PI * 2);
+      ctx.ellipse(juego.tux.x * juego.w, juego.tux.y * juego.h + 23, 25, 6.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.translate(px, py - reboteBaile);
-      ctx.rotate(inclinacionBaile);
+      ctx.rotate(giroBaile);
 
-      // Nombre encima del pingüino
-      ctx.font = "700 13px 'Segoe UI', sans-serif";
+      // Nombre encima del personaje
+      ctx.font = "700 12.5px 'Segoe UI', sans-serif";
       ctx.textAlign = "center";
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(15, 23, 42, 0.85)";
-      ctx.strokeText(estado.nombre, 0, -48);
+      ctx.textBaseline = "alphabetic";
+      ctx.lineWidth = 3.2;
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.88)";
+      ctx.strokeText(juego.nombre, 0, -56);
       ctx.fillStyle = "#ffffff";
-      ctx.fillText(estado.nombre, 0, -48);
+      ctx.fillText(juego.nombre, 0, -56);
 
-      // Patas naranjas (izquierda y derecha) con movimiento de paso
-      const pataIzqOffset = p.moviendo ? Math.sin(p.pasoFase) * 5 : 0;
-      const pataDerOffset = p.moviendo ? -Math.sin(p.pasoFase) * 5 : 0;
+      // Patas grandes redondeadas amarillas/naranjas con brillo
+      const pIzq = juego.tux.moviendo ? Math.sin(juego.tux.paso) * 4.2 : 0;
+      const pDer = juego.tux.moviendo ? -Math.sin(juego.tux.paso) * 4.2 : 0;
 
-      ctx.fillStyle = "#f97316";
-      ctx.beginPath();
-      ctx.ellipse(-9 + pataIzqOffset, 19, 8, 4.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.ellipse(9 + pataDerOffset, 19, 8, 4.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Aletas negras
-      ctx.fillStyle = "#0f172a";
-      let anguloIzq = 0.28 + balanceoPaso * 0.04;
-      let anguloDer = -0.28 - balanceoPaso * 0.04;
-
-      if (p.accion === "saludar") {
-        anguloDer = -1.15 + Math.sin(t * 0.45) * 0.35;
-      } else if (p.accion === "bailar") {
-        anguloIzq = 0.75 + Math.sin(t * 0.35) * 0.35;
-        anguloDer = -0.75 - Math.sin(t * 0.35) * 0.35;
-      }
-
-      // Aleta izquierda
-      ctx.save();
-      ctx.translate(-17, -4);
-      ctx.rotate(anguloIzq);
-      ctx.beginPath();
-      ctx.ellipse(-5, 6, 5.5, 13, 0.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // Aleta derecha
-      ctx.save();
-      ctx.translate(17, -4);
-      ctx.rotate(anguloDer);
-      ctx.beginPath();
-      ctx.ellipse(5, 6, 5.5, 13, -0.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // Cuerpo principal negro de Tux
-      ctx.fillStyle = "#0f172a";
-      ctx.beginPath();
-      ctx.ellipse(0, -4, 19, 23, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Barriga blanca limpia
-      ctx.fillStyle = "#f8fafc";
-      ctx.beginPath();
-      ctx.ellipse(0, 1, 13.5, 16.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Cabeza ligeramente desplazada hacia la dirección de avance
-      const dirX = p.dir * 2.2;
-      ctx.fillStyle = "#0f172a";
-      ctx.beginPath();
-      ctx.arc(dirX, -23, 14.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Manchas blancas alrededor de los ojos (estilo Tux clásico)
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.ellipse(dirX - 5.2, -25, 4.6, 5.6, -0.1, 0, Math.PI * 2);
-      ctx.ellipse(dirX + 5.2, -25, 4.6, 5.6, 0.1, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Pupilas negras
-      ctx.fillStyle = "#090d16";
-      ctx.beginPath();
-      ctx.arc(dirX - 4.5 + p.dir * 1.1, -25, 2.3, 0, Math.PI * 2);
-      ctx.arc(dirX + 5.9 + p.dir * 1.1, -25, 2.3, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Brillo en los ojos
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(dirX - 5.2 + p.dir * 1.1, -26, 0.9, 0, Math.PI * 2);
-      ctx.arc(dirX + 5.2 + p.dir * 1.1, -26, 0.9, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Pico naranja definido
-      ctx.fillStyle = "#fb923c";
-      ctx.beginPath();
-      ctx.moveTo(dirX - 6.5, -20.5);
-      ctx.lineTo(dirX + 6.5, -20.5);
-      ctx.lineTo(dirX, -14.5);
-      ctx.closePath();
-      ctx.fill();
-
-      // Bocadillo de chat sobre Tux
-      if (estado.burbujaTexto && estado.burbujaTimer > 0) {
-        ctx.font = "600 12.5px 'Segoe UI', sans-serif";
-        const textoMedido = ctx.measureText(estado.burbujaTexto).width;
-        const bw = Math.max(76, Math.min(250, textoMedido + 22));
-        const bh = 28;
-        const bx = -bw / 2;
-        const by = -86;
-
-        ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
-        ctx.strokeStyle = "#0284c7";
-        ctx.lineWidth = 1.8;
+      function dibujarPie(ox, oy) {
+        ctx.save();
+        ctx.translate(ox, oy);
+        const gradPie = ctx.createRadialGradient(-2, -4, 1, 0, 0, 13);
+        gradPie.addColorStop(0, "#fde047");
+        gradPie.addColorStop(0.65, "#f59e0b");
+        gradPie.addColorStop(1, "#c2410c");
+        ctx.fillStyle = gradPie;
+        ctx.strokeStyle = "#451a03";
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.roundRect(bx, by, bw, bh, 9);
+        ctx.ellipse(0, 0, 11.5, 6.2, 0, Math.PI, Math.PI * 2);
+        ctx.quadraticCurveTo(11.5, 4.5, 0, 4.5);
+        ctx.quadraticCurveTo(-11.5, 4.5, -11.5, 0);
         ctx.fill();
         ctx.stroke();
 
-        // Punta del bocadillo
+        // Reflejo en el pie
+        ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
         ctx.beginPath();
-        ctx.moveTo(-5, by + bh);
-        ctx.lineTo(5, by + bh);
-        ctx.lineTo(0, by + bh + 6);
+        ctx.ellipse(-3, -2.5, 4.5, 1.8, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      dibujarPie(-11 + pIzq, 19);
+      dibujarPie(11 + pDer, 19);
+
+      // Aletas laterales estilo Tux brillante
+      let aIzq = 0.35 + balanceo * 0.03;
+      let aDer = -0.35 - balanceo * 0.03;
+      if (juego.tux.accion === "saludar") {
+        aDer = -1.25 + Math.sin(t * 0.45) * 0.35;
+      } else if (juego.tux.accion === "bailar") {
+        aIzq = 0.78 + Math.sin(t * 0.35) * 0.32;
+        aDer = -0.78 - Math.sin(t * 0.35) * 0.32;
+      }
+
+      function dibujarAleta(x, y, angulo, signo) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angulo);
+        const gradAleta = ctx.createLinearGradient(0, -4, signo * 12, 12);
+        gradAleta.addColorStop(0, "#475569");
+        gradAleta.addColorStop(0.45, "#0f172a");
+        gradAleta.addColorStop(1, "#020617");
+        ctx.fillStyle = gradAleta;
+        ctx.strokeStyle = "#090d16";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -3);
+        ctx.quadraticCurveTo(signo * 13, 3, signo * 10, 13);
+        ctx.quadraticCurveTo(signo * 2, 11, 0, 5);
         ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      dibujarAleta(-18, -6, aIzq, -1);
+      dibujarAleta(18, -6, aDer, 1);
+
+      // Cuerpo principal redondeado negro brillante
+      const gradCuerpo = ctx.createRadialGradient(-6, -24, 3, 0, -6, 34);
+      gradCuerpo.addColorStop(0, "#475569");
+      gradCuerpo.addColorStop(0.32, "#1e293b");
+      gradCuerpo.addColorStop(0.75, "#090d16");
+      gradCuerpo.addColorStop(1, "#020617");
+
+      ctx.fillStyle = gradCuerpo;
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(0, -45);
+      ctx.bezierCurveTo(18, -45, 22, -26, 20, -6);
+      ctx.bezierCurveTo(19, 11, 12, 19, 0, 19);
+      ctx.bezierCurveTo(-12, 19, -19, 11, -20, -6);
+      ctx.bezierCurveTo(-22, -26, -18, -45, 0, -45);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Barriga blanca cristalina
+      const gradBarriga = ctx.createRadialGradient(-2, -2, 2, 0, 4, 18);
+      gradBarriga.addColorStop(0, "#ffffff");
+      gradBarriga.addColorStop(0.75, "#f1f5f9");
+      gradBarriga.addColorStop(1, "#cbd5e1");
+
+      ctx.fillStyle = gradBarriga;
+      ctx.beginPath();
+      ctx.ellipse(0, 3.5, 13.8, 14.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Reflejo especular en la parte superior/frente del cuerpo
+      ctx.fillStyle = "rgba(255, 255, 255, 0.24)";
+      ctx.beginPath();
+      ctx.ellipse(-6, -34, 7.5, 4.2, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rostro y ojos grandes asimétricos característicos
+      ctx.save();
+      ctx.translate(juego.tux.dir * 1.5, -24);
+      ctx.rotate(ladearCabeza);
+
+      // Ojo izquierdo grande
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(-6.2, -1.5, 6.2, 7.4, -0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Ojo derecho ligeramente más alto y ladeado (como en la imagen)
+      ctx.beginPath();
+      ctx.ellipse(6.2, -3.2, 5.8, 6.8, 0.14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Pupilas centradas/mirando al frente
+      const pxOff = juego.tux.dir * 1.4;
+      ctx.fillStyle = "#090d16";
+      ctx.beginPath();
+      ctx.ellipse(-4.6 + pxOff, -1.2, 2.3, 3.3, 0, 0, Math.PI * 2);
+      ctx.ellipse(4.8 + pxOff, -2.8, 2.1, 3.0, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Brillos blancos en las pupilas
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(-5.4 + pxOff, -2.5, 1.0, 0, Math.PI * 2);
+      ctx.arc(4.1 + pxOff, -4.0, 0.9, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pico amarillo/naranja brillante en diamante
+      const gradPico = ctx.createLinearGradient(0, -1, 0, 12);
+      gradPico.addColorStop(0, "#fef08a");
+      gradPico.addColorStop(0.5, "#f59e0b");
+      gradPico.addColorStop(1, "#d97706");
+
+      ctx.fillStyle = gradPico;
+      ctx.strokeStyle = "#451a03";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(0, -0.5);
+      ctx.quadraticCurveTo(8.5, 1.5, 7.5, 5.5);
+      ctx.quadraticCurveTo(3.5, 9.5, 0, 12);
+      ctx.quadraticCurveTo(-3.5, 9.5, -7.5, 5.5);
+      ctx.quadraticCurveTo(-8.5, 1.5, 0, -0.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Brillo superior en el pico
+      ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+      ctx.beginPath();
+      ctx.ellipse(-2.2, 2.5, 3.2, 1.3, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+
+      // Bocadillo de chat sobre el personaje
+      if (juego.burbuja && juego.burbujaTiempo > 0) {
+        ctx.font = "600 12px 'Segoe UI', sans-serif";
+        const anchoTexto = ctx.measureText(juego.burbuja).width;
+        const bw = Math.max(70, Math.min(240, anchoTexto + 20));
+        const bh = 26;
+        const bx = -bw / 2;
+        const by = -90;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#0284c7";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 8);
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = "#0f172a";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(estado.burbujaTexto, 0, by + bh / 2 + 0.5);
+        ctx.fillText(juego.burbuja, 0, by + bh / 2 + 0.5);
       }
 
       ctx.restore();
     }
 
-    function dibujarNieve() {
+    function dibujarCopos() {
       ctx.save();
-      for (const c of estado.copos) {
-        c.y += c.v;
-        c.x += c.deriva;
+      for (const c of juego.copos) {
+        c.y += c.vy;
+        c.x += c.vx;
         if (c.y > 1.02) {
           c.y = -0.02;
           c.x = Math.random();
         }
-        if (c.x < 0) c.x = 1;
-        if (c.x > 1) c.x = 0;
-
-        ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
         ctx.beginPath();
-        ctx.arc(c.x * estado.ancho, c.y * estado.alto, c.r, 0, Math.PI * 2);
+        ctx.arc(c.x * juego.w, c.y * juego.h, c.r, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
     }
 
-    function actualizarLogica() {
-      const p = estado.pinguino;
-      const dx = p.destinoX - p.x;
-      const dy = p.destinoY - p.y;
+    function actualizar() {
+      const dx = juego.tux.tx - juego.tux.x;
+      const dy = juego.tux.ty - juego.tux.y;
       const dist = Math.hypot(dx, dy);
 
       if (dist > 0.004) {
-        const vel = 0.0042;
-        p.x += (dx / dist) * Math.min(vel, dist);
-        p.y += (dy / dist) * Math.min(vel, dist);
+        const vel = 0.0045;
+        juego.tux.x += (dx / dist) * Math.min(vel, dist);
+        juego.tux.y += (dy / dist) * Math.min(vel, dist);
         if (Math.abs(dx) > 0.001) {
-          p.dir = dx >= 0 ? 1 : -1;
+          juego.tux.dir = dx >= 0 ? 1 : -1;
         }
-        p.pasoFase += 0.24;
-        p.moviendo = true;
+        juego.tux.paso += 0.25;
+        juego.tux.moviendo = true;
       } else {
-        p.moviendo = false;
+        juego.tux.moviendo = false;
       }
 
-      if (p.accionTimer > 0) {
-        p.accionTimer -= 1;
-        if (p.accionTimer <= 0) {
-          p.accion = null;
+      if (juego.tux.accionTiempo > 0) {
+        juego.tux.accionTiempo -= 1;
+        if (juego.tux.accionTiempo <= 0) {
+          juego.tux.accion = null;
         }
       }
 
-      if (p.saltoZ > 0 || p.velSalto > 0) {
-        p.saltoZ += p.velSalto;
-        p.velSalto -= 0.42;
-        if (p.saltoZ <= 0) {
-          p.saltoZ = 0;
-          p.velSalto = 0;
+      if (juego.tux.salto > 0 || juego.tux.velSalto > 0) {
+        juego.tux.salto += juego.tux.velSalto;
+        juego.tux.velSalto -= 0.42;
+        if (juego.tux.salto <= 0) {
+          juego.tux.salto = 0;
+          juego.tux.velSalto = 0;
         }
       }
 
-      if (estado.burbujaTimer > 0) {
-        estado.burbujaTimer -= 1;
+      if (juego.burbujaTiempo > 0) {
+        juego.burbujaTiempo -= 1;
       }
     }
 
-    let cuadro = 0;
+    let tick = 0;
     function bucle() {
-      cuadro += 1;
-      actualizarLogica();
-      ctx.clearRect(0, 0, estado.ancho, estado.alto);
-      dibujarFondo(cuadro);
-      dibujarPinguino(cuadro);
-      dibujarNieve();
+      tick += 1;
+      actualizar();
+      ctx.clearRect(0, 0, juego.w, juego.h);
+      dibujarEscenario(tick);
+      dibujarTux(tick);
+      dibujarCopos();
       requestAnimationFrame(bucle);
     }
 
-    // Interacción en el lienzo
-    canvas.addEventListener("click", (ev) => {
+    canvas.addEventListener("click", (e) => {
       const rect = canvas.getBoundingClientRect();
-      const clickX = ev.clientX - rect.left;
-      const clickY = ev.clientY - rect.top;
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
 
-      // Comprobar si se pulsó alguna puerta
-      for (const puerta of estado.puertas) {
-        const r = rectanguloPuerta(puerta);
-        if (clickX >= r.x && clickX <= r.x + r.w && clickY >= r.y && clickY <= r.y + r.h + 24) {
-          irAZona(puerta.id, puerta.emoji);
-          return;
-        }
+      const p = puertaCentroRect();
+      if (x >= p.x && x <= p.x + p.w && y >= p.y - 26 && y <= p.y + p.h) {
+        cambiarZona("PLAZA", "❄️");
+        return;
       }
 
-      // Mover a Tux dentro de la zona caminable (entre horizonte y barra inferior)
-      const nx = Math.max(0.08, Math.min(0.92, clickX / estado.ancho));
-      const ny = Math.max(0.57, Math.min(0.86, clickY / estado.alto));
-      estado.pinguino.destinoX = nx;
-      estado.pinguino.destinoY = ny;
+      const b = barraCafeteriaRect();
+      if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
+        cambiarZona("MUELLE", "🎣");
+        return;
+      }
+
+      juego.tux.tx = Math.max(0.1, Math.min(0.85, x / juego.w));
+      juego.tux.ty = Math.max(0.66, Math.min(0.84, y / juego.h));
     });
 
-    // Botones de la barra inferior
-    document.getElementById("btn-plaza").addEventListener("click", () => irAZona("PLAZA", "❄️"));
-    document.getElementById("btn-tienda").addEventListener("click", () => irAZona("TIENDA", "🛍️"));
-    document.getElementById("btn-saludar").addEventListener("click", hacerSaludo);
-    document.getElementById("btn-bailar").addEventListener("click", hacerBaile);
+    document.getElementById("btn-cafeteria").addEventListener("click", () => cambiarZona("CAFETERIA", "☕"));
+    document.getElementById("btn-tienda").addEventListener("click", () => cambiarZona("TIENDA", "🛍️"));
+    document.getElementById("btn-saludar").addEventListener("click", activarSaludo);
+    document.getElementById("btn-bailar").addEventListener("click", activarBaile);
 
-    function enviarDesdeInput() {
-      publicarMensaje(inputChatEl.value);
-      inputChatEl.value = "";
+    function enviarChat() {
+      decir(textoChatEl.value);
+      textoChatEl.value = "";
     }
 
-    document.getElementById("btn-enviar").addEventListener("click", enviarDesdeInput);
-    inputChatEl.addEventListener("keydown", (ev) => {
-      if (ev.key === "Enter") {
-        enviarDesdeInput();
+    document.getElementById("boton-enviar").addEventListener("click", enviarChat);
+    textoChatEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        enviarChat();
       }
     });
 
-    // Atajos de teclado [5] Pesca y [6] Salto
-    window.addEventListener("keydown", (ev) => {
-      if (document.activeElement === inputChatEl) return;
-      if (ev.key === "5") {
-        irAZona("MUELLE", "🎣");
-      } else if (ev.key === "6") {
-        hacerSalto();
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement === textoChatEl) return;
+      if (e.key === "5") {
+        cambiarZona("MUELLE", "🎣");
+      } else if (e.key === "6") {
+        activarSalto();
       }
     });
 
-    window.addEventListener("resize", ajustarTamano);
-
-    ajustarTamano();
-    actualizarHud();
+    window.addEventListener("resize", redimensionar);
+    redimensionar();
+    actualizarContadores();
     bucle();
   </script>
 </body>
