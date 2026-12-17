@@ -36,7 +36,6 @@
       cursor: pointer;
     }
 
-    /* Panel superior derecho */
     #hud-hallazgos {
       position: absolute;
       top: 12px;
@@ -64,7 +63,6 @@
       font-size: 11px;
     }
 
-    /* Consola inferior izquierda */
     #oxygen-console {
       position: absolute;
       left: 14px;
@@ -97,7 +95,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Barra inferior bien ajustada */
     #barra-inferior {
       position: absolute;
       left: 0;
@@ -200,7 +197,12 @@
   </div>
 
   <script>
-    const RUTA_TUX = "Tux_crystal.jpg";
+    const CANDIDATOS_TUX = [
+      "Tux_crystal.jpg",
+      "tux_crystal.jpg",
+      "Tux_crystal.png",
+      "tux.jpg"
+    ];
 
     const canvas = document.getElementById("lienzo");
     const ctx = canvas.getContext("2d");
@@ -212,109 +214,27 @@
     const mensajeConsolaEl = document.getElementById("mensaje-consola");
     const inputChatEl = document.getElementById("input-chat");
 
-    // Sprite limpio con fondo claro eliminado desde las esquinas
-    const spriteTux = document.createElement("canvas");
-    const sctx = spriteTux.getContext("2d");
-    let tuxListo = false;
+    const imgTux = new Image();
+    let tuxCargado = false;
+    let indiceCandidato = 0;
 
-    function prepararSprite(img) {
-      const maxDim = 256;
-      const escala = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
-      const w = Math.max(1, Math.round((img.width || 200) * escala));
-      const h = Math.max(1, Math.round((img.height || 200) * escala));
-
-      spriteTux.width = w;
-      spriteTux.height = h;
-      sctx.clearRect(0, 0, w, h);
-      sctx.drawImage(img, 0, 0, w, h);
-
-      try {
-        const datos = sctx.getImageData(0, 0, w, h);
-        const px = datos.data;
-
-        // Muestra el color de fondo de las 4 esquinas
-        const esquinas = [
-          0,
-          (w - 1) * 4,
-          (h - 1) * w * 4,
-          ((h - 1) * w + (w - 1)) * 4
-        ];
-
-        let bgR = 235, bgG = 235, bgB = 235, count = 0;
-        for (const idx of esquinas) {
-          bgR += px[idx];
-          bgG += px[idx + 1];
-          bgB += px[idx + 2];
-          count++;
-        }
-        bgR /= count;
-        bgG /= count;
-        bgB /= count;
-
-        // Flood-fill desde los bordes para quitar solo el fondo exterior conectado
-        const visitado = new Uint8Array(w * h);
-        const cola = new Int32Array(w * h);
-        let head = 0, tail = 0;
-
-        function esFondoExterior(i) {
-          const p = i * 4;
-          const r = px[p], g = px[p + 1], b = px[p + 2];
-          const distBg = Math.hypot(r - bgR, g - bgG, b - bgB);
-          const esGrisClaro = r > 195 && g > 195 && b > 195 && Math.max(r, g, b) - Math.min(r, g, b) < 28;
-          return distBg < 48 || esGrisClaro;
-        }
-
-        for (let x = 0; x < w; x++) {
-          const topIdx = x;
-          const botIdx = (h - 1) * w + x;
-          if (!visitado[topIdx] && esFondoExterior(topIdx)) { visitado[topIdx] = 1; cola[tail++] = topIdx; }
-          if (!visitado[botIdx] && esFondoExterior(botIdx)) { visitado[botIdx] = 1; cola[tail++] = botIdx; }
-        }
-        for (let y = 0; y < h; y++) {
-          const leftIdx = y * w;
-          const rightIdx = y * w + (w - 1);
-          if (!visitado[leftIdx] && esFondoExterior(leftIdx)) { visitado[leftIdx] = 1; cola[tail++] = leftIdx; }
-          if (!visitado[rightIdx] && esFondoExterior(rightIdx)) { visitado[rightIdx] = 1; cola[tail++] = rightIdx; }
-        }
-
-        while (head < tail) {
-          const cur = cola[head++];
-          const x = cur % w;
-          const y = (cur - x) / w;
-
-          const vecinos = [];
-          if (x > 0) vecinos.push(cur - 1);
-          if (x < w - 1) vecinos.push(cur + 1);
-          if (y > 0) vecinos.push(cur - w);
-          if (y < h - 1) vecinos.push(cur + w);
-
-          for (const n of vecinos) {
-            if (!visitado[n] && esFondoExterior(n)) {
-              visitado[n] = 1;
-              cola[tail++] = n;
-            }
-          }
-        }
-
-        for (let i = 0; i < w * h; i++) {
-          if (visitado[i]) {
-            px[i * 4 + 3] = 0;
-          }
-        }
-
-        sctx.putImageData(datos, 0, 0);
-        tuxListo = true;
-      } catch (err) {
-        // Si el navegador bloquea getImageData en local, dibuja la imagen tal cual
-        tuxListo = true;
+    function intentarCargarTux() {
+      if (indiceCandidato >= CANDIDATOS_TUX.length) {
+        tuxCargado = false;
+        return;
       }
+      const url = CANDIDATOS_TUX[indiceCandidato] + "?t=" + Date.now();
+      imgTux.onload = () => {
+        tuxCargado = imgTux.naturalWidth > 0;
+      };
+      imgTux.onerror = () => {
+        indiceCandidato += 1;
+        intentarCargarTux();
+      };
+      imgTux.src = url;
     }
 
-    const imgTux = new Image();
-    imgTux.crossOrigin = "anonymous";
-    imgTux.onload = () => prepararSprite(imgTux);
-    imgTux.onerror = () => { tuxListo = false; };
-    imgTux.src = RUTA_TUX + "?v=" + Date.now();
+    intentarCargarTux();
 
     const estado = {
       ancho: window.innerWidth,
@@ -573,7 +493,6 @@
 
       ctx.save();
 
-      // Sombra en la nieve
       ctx.fillStyle = "rgba(15, 23, 42, 0.22)";
       ctx.beginPath();
       ctx.ellipse(p.x * estado.ancho, p.y * estado.alto + 38, 28, 7.5, 0, 0, Math.PI * 2);
@@ -582,7 +501,6 @@
       ctx.translate(px, py - reboteBaile - pasoSaltito);
       ctx.rotate(inclinacionBaile);
 
-      // Nombre sobre el pingüino
       ctx.font = "700 13px 'Segoe UI', sans-serif";
       ctx.textAlign = "center";
       ctx.lineWidth = 3.2;
@@ -591,12 +509,12 @@
       ctx.fillStyle = "#ffffff";
       ctx.fillText(estado.nombre, 0, -54);
 
-      if (tuxListo) {
+      if (tuxCargado) {
         ctx.save();
         ctx.scale(p.dir, 1);
         const sprW = 86;
         const sprH = 86;
-        ctx.drawImage(spriteTux, -sprW / 2, -sprH / 2 + 4, sprW, sprH);
+        ctx.drawImage(imgTux, -sprW / 2, -sprH / 2 + 4, sprW, sprH);
         ctx.restore();
       } else {
         ctx.fillStyle = "#0f172a";
@@ -616,7 +534,6 @@
         ctx.fill();
       }
 
-      // Bocadillo de chat
       if (estado.burbujaTexto && estado.burbujaTimer > 0) {
         ctx.font = "600 12.5px 'Segoe UI', sans-serif";
         const textoMedido = ctx.measureText(estado.burbujaTexto).width;
