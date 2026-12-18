@@ -13,13 +13,8 @@
       --muted: #9fb0c8;
       --accent: #38bdf8;
       --warn: #f59e0b;
-      --err: #ef4444;
     }
-
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
@@ -31,159 +26,47 @@
       gap: 12px;
       padding: 12px;
     }
-
-    .stage-column {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-width: 0;
-    }
-
+    .stage-column { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
     .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      background: var(--panel);
-      border: 1px solid var(--panel-border);
-      border-radius: 10px;
-      padding: 8px 12px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      background: var(--panel); border: 1px solid var(--panel-border);
+      border-radius: 10px; padding: 8px 12px;
     }
-
-    .toolbar label {
-      font-size: 13px;
-      color: var(--muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    .toolbar label { font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+    select, button, input {
+      background: #0d1628; color: var(--text); border: 1px solid var(--panel-border);
+      border-radius: 7px; padding: 6px 10px; font-size: 13px;
     }
-
-    select,
-    button,
-    input {
-      background: #0d1628;
-      color: var(--text);
-      border: 1px solid var(--panel-border);
-      border-radius: 7px;
-      padding: 6px 10px;
-      font-size: 13px;
-    }
-
-    button {
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    button:hover {
-      border-color: var(--accent);
-    }
-
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { border-color: var(--accent); }
     .canvas-shell {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #070c16;
-      border: 1px solid var(--panel-border);
-      border-radius: 12px;
-      overflow: hidden;
+      position: relative; width: 100%; aspect-ratio: 16 / 9;
+      background: #070c16; border: 1px solid var(--panel-border);
+      border-radius: 12px; overflow: hidden;
     }
-
-    #clubtux-canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    /* Capa de referencia aislada para el pingüino (sin mutar aquí) */
-    #pinguino-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-
-    .hud-hint {
-      font-size: 12px;
-      color: var(--muted);
-      padding: 0 4px;
-    }
-
+    #clubtux-canvas { width: 100%; height: 100%; display: block; }
+    #pinguino-layer { position: absolute; inset: 0; pointer-events: none; }
+    .hud-hint { font-size: 12px; color: var(--muted); padding: 0 4px; }
     .sidebar {
-      display: flex;
-      flex-direction: column;
-      background: var(--panel);
-      border: 1px solid var(--panel-border);
-      border-radius: 12px;
-      overflow: hidden;
-      height: calc(100vh - 24px);
+      display: flex; flex-direction: column; background: var(--panel);
+      border: 1px solid var(--panel-border); border-radius: 12px;
+      overflow: hidden; height: calc(100vh - 24px);
     }
-
-    .sidebar-header {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--panel-border);
-      font-weight: 700;
-      font-size: 14px;
-    }
-
-    #plaza-chat-feed {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 13px;
-    }
-
-    .plaza-msg {
-      background: #0d1628;
-      border: 1px solid #1f304d;
-      border-radius: 8px;
-      padding: 8px 10px;
-      line-height: 1.35;
-      word-break: break-word;
-    }
-
-    .plaza-msg--filtered {
-      border-color: var(--warn);
-    }
-
-    #plaza-chat-status {
-      min-height: 20px;
-      padding: 0 12px;
-      font-size: 12px;
-      color: var(--warn);
-    }
-
-    #plaza-chat-form {
-      display: flex;
-      gap: 8px;
-      padding: 10px 12px;
-      border-top: 1px solid var(--panel-border);
-      background: #0e172a;
-    }
-
-    #plaza-chat-input {
-      flex: 1;
-      min-width: 0;
-    }
-
-    @media (max-width: 960px) {
-      body {
-        grid-template-columns: 1fr;
-      }
-
-      .sidebar {
-        height: 360px;
-      }
-    }
+    .sidebar-header { padding: 12px 14px; border-bottom: 1px solid var(--panel-border); font-weight: 700; font-size: 14px; }
+    #plaza-chat-feed { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+    .plaza-msg { background: #0d1628; border: 1px solid #1f304d; border-radius: 8px; padding: 8px 10px; word-break: break-word; }
+    .plaza-msg--filtered { border-color: var(--warn); }
+    #plaza-chat-status { min-height: 20px; padding: 0 12px; font-size: 12px; color: var(--warn); }
+    #plaza-chat-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--panel-border); background: #0e172a; }
+    #plaza-chat-input { flex: 1; min-width: 0; }
+    @media (max-width: 960px) { body { grid-template-columns: 1fr; } .sidebar { height: 360px; } }
   </style>
 </head>
 <body>
   <main class="stage-column">
     <div class="toolbar">
-      <label>
-        Sala
-        <select id="room-select" aria-label="Seleccionar sala">
+      <label>Sala
+        <select id="room-select">
           <option value="plaza">Plaza Central</option>
           <option value="casa_madera">Casa del Monte</option>
           <option value="iglu_cristal">Iglú Cristal</option>
@@ -193,10 +76,8 @@
           <option value="muelle">Muelle Helado</option>
         </select>
       </label>
-
-      <label>
-        Mueble
-        <select id="furniture-select" aria-label="Seleccionar mueble">
+      <label>Mueble
+        <select id="furniture-select">
           <option value="sofa_oxygen">Sofá Azul Oxygen</option>
           <option value="mesa_roble">Mesa de Roble</option>
           <option value="pc_retro_crt">PC Retro CRT</option>
@@ -207,13 +88,10 @@
           <option value="barra_cafe">Barra de Cafetería</option>
         </select>
       </label>
-
       <button id="btn-undo-furniture" type="button">Recoger mueble</button>
       <button id="btn-interact" type="button">Interactuar (E)</button>
-
-      <label>
-        Idioma
-        <select id="lang-select" aria-label="Idioma">
+      <label>Idioma
+        <select id="lang-select">
           <option value="es">Español</option>
           <option value="ast">Asturianu</option>
           <option value="en">English</option>
@@ -228,7 +106,7 @@
     </div>
 
     <div class="hud-hint">
-      Clic en casa/iglú: colocar mueble seleccionado · Flechas/WASD: mover pingüino · E: entrar o encender objetos · Chat con filtro activo.
+      Clic en casa/iglú: colocar mueble · WASD/Flechas: mover fallback · E: interactuar · Chat con filtro activo.
     </div>
   </main>
 
@@ -237,42 +115,30 @@
     <div id="plaza-chat-feed" role="log" aria-live="polite"></div>
     <div id="plaza-chat-status"></div>
     <form id="plaza-chat-form" data-author="Tux">
-      <input
-        id="plaza-chat-input"
-        type="text"
-        maxlength="240"
-        placeholder="Escribe un mensaje..."
-        autocomplete="off"
-      />
+      <input id="plaza-chat-input" type="text" maxlength="240" placeholder="Escribe un mensaje..." autocomplete="off" />
       <button type="submit">Enviar</button>
     </form>
   </aside>
 
-  <!-- Cache-buster para evitar que el navegador cargue una copia antigua -->
-  <script src="plaza.js?v=3"></script>
-
-  <!-- Bucle principal desacoplado: dibuja el mundo y luego respeta al pingüino -->
+  <script src="plaza.js?v=4"></script>
   <script>
     (() => {
       "use strict";
-
       const canvas = document.getElementById("clubtux-canvas");
       const ctx = canvas.getContext("2d");
       const roomSelect = document.getElementById("room-select");
       const furnitureSelect = document.getElementById("furniture-select");
       const langSelect = document.getElementById("lang-select");
-      const undoBtn = document.getElementById("btn-undo-furniture");
-      const interactBtn = document.getElementById("btn-interact");
       const chatFeed = document.getElementById("plaza-chat-feed");
       const chatStatus = document.getElementById("plaza-chat-status");
-
-      // Estado mínimo de posición si aún no existe un objeto externo PlayerPenguin/pinguino
       const fallbackPlayer = { x: 640, y: 490, speed: 220 };
       const keys = new Set();
 
-      function getPlayerRef() {
-        return window.PlayerPenguin || window.pinguino || fallbackPlayer;
+      if (!window.ClubTuxPlaza) {
+        chatStatus.textContent = "Error: no se cargó plaza.js (revisa el nombre del archivo o la consola).";
       }
+
+      const getPlayerRef = () => window.PlayerPenguin || window.pinguino || fallbackPlayer;
 
       window.addEventListener("keydown", (e) => {
         if (document.activeElement === document.getElementById("plaza-chat-input")) return;
@@ -283,30 +149,15 @@
           window.ClubTuxPlaza.interactNear(p.x ?? 640, p.y ?? 490, 110);
         }
       });
+      window.addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
 
-      window.addEventListener("keyup", (e) => {
-        keys.delete(e.key.toLowerCase());
-      });
-
-      roomSelect.addEventListener("change", () => {
-        window.ClubTuxPlaza?.changeRoom(roomSelect.value);
-      });
-
+      roomSelect.addEventListener("change", () => window.ClubTuxPlaza?.changeRoom(roomSelect.value));
       furnitureSelect.addEventListener("change", () => {
-        if (window.ClubTuxPlaza) {
-          window.ClubTuxPlaza.world.selectedFurnitureType = furnitureSelect.value;
-        }
+        if (window.ClubTuxPlaza) window.ClubTuxPlaza.world.selectedFurnitureType = furnitureSelect.value;
       });
-
-      langSelect.addEventListener("change", () => {
-        window.ClubTuxPlaza?.setLanguage(langSelect.value);
-      });
-
-      undoBtn.addEventListener("click", () => {
-        window.ClubTuxPlaza?.removeLastFurniture();
-      });
-
-      interactBtn.addEventListener("click", () => {
+      langSelect.addEventListener("change", () => window.ClubTuxPlaza?.setLanguage(langSelect.value));
+      document.getElementById("btn-undo-furniture").addEventListener("click", () => window.ClubTuxPlaza?.removeLastFurniture());
+      document.getElementById("btn-interact").addEventListener("click", () => {
         const p = getPlayerRef();
         window.ClubTuxPlaza?.interactNear(p.x ?? 640, p.y ?? 490, 110);
       });
@@ -314,77 +165,53 @@
       canvas.addEventListener("click", (e) => {
         if (!window.ClubTuxPlaza) return;
         const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.width / rect.width;
-        const scaleY = canvas.height / rect.height;
-        const x = (e.clientX - rect.left) * scaleX;
-        const y = (e.clientY - rect.top) * scaleY;
+        const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const y = (e.clientY - rect.top) * (canvas.height / rect.height);
         const room = window.ClubTuxPlaza.world.getCurrentRoom();
-
-        if (room.isCustomizableHome) {
-          window.ClubTuxPlaza.placeFurniture(x - 45, y - 30, furnitureSelect.value);
-        } else {
-          window.ClubTuxPlaza.interactNear(x, y, 75);
-        }
+        if (room.isCustomizableHome) window.ClubTuxPlaza.placeFurniture(x - 45, y - 30, furnitureSelect.value);
+        else window.ClubTuxPlaza.interactNear(x, y, 75);
       });
 
-      window.addEventListener("clubtux:roomChanged", (e) => {
-        roomSelect.value = e.detail.roomId;
-      });
-
+      window.addEventListener("clubtux:roomChanged", (e) => { roomSelect.value = e.detail.roomId; });
       window.addEventListener("clubtux:chatMessage", (e) => {
         const { author, text, filtered, mutedNow, warningsLeft } = e.detail;
         const row = document.createElement("div");
         row.className = "plaza-msg" + (filtered ? " plaza-msg--filtered" : "");
-
         const strong = document.createElement("strong");
         strong.textContent = `${author}: `;
         row.append(strong, document.createTextNode(text));
         chatFeed.appendChild(row);
         chatFeed.scrollTop = chatFeed.scrollHeight;
-
-        if (mutedNow) {
-          chatStatus.textContent = "Límite de avisos alcanzado: silencio temporal activo.";
-        } else if (filtered) {
-          chatStatus.textContent = `Palabra moderada (${warningsLeft} aviso/s restantes).`;
-        } else {
-          chatStatus.textContent = "";
-        }
+        chatStatus.textContent = mutedNow
+          ? "Límite de avisos alcanzado: silencio temporal activo."
+          : filtered
+            ? `Palabra moderada (${warningsLeft} aviso/s restantes).`
+            : "";
       });
 
       function updateFallbackPlayer(dt) {
-        const room = window.ClubTuxPlaza?.world.getCurrentRoom();
-        const bounds = room?.walkableBounds || { minX: 45, maxX: 1235, minY: 275, maxY: 685 };
-        let dx = 0;
-        let dy = 0;
+        const bounds = window.ClubTuxPlaza?.world.getCurrentRoom()?.walkableBounds || { minX: 45, maxX: 1235, minY: 275, maxY: 685 };
+        let dx = 0, dy = 0;
         if (keys.has("arrowleft") || keys.has("a")) dx -= 1;
         if (keys.has("arrowright") || keys.has("d")) dx += 1;
         if (keys.has("arrowup") || keys.has("w")) dy -= 1;
         if (keys.has("arrowdown") || keys.has("s")) dy += 1;
-
-        if (dx !== 0 || dy !== 0) {
+        if (dx || dy) {
           const len = Math.hypot(dx, dy);
           fallbackPlayer.x += (dx / len) * fallbackPlayer.speed * dt;
           fallbackPlayer.y += (dy / len) * fallbackPlayer.speed * dt;
         }
-
         fallbackPlayer.x = Math.max(bounds.minX, Math.min(bounds.maxX, fallbackPlayer.x));
         fallbackPlayer.y = Math.max(bounds.minY, Math.min(bounds.maxY, fallbackPlayer.y));
       }
 
       function drawFallbackPlayer() {
-        // Solo se dibuja si no existe un pingüino externo gestionado por tu propio script
         if (window.PlayerPenguin || window.pinguino) return;
         const { x, y } = fallbackPlayer;
-        ctx.fillStyle = "rgba(0,0,0,0.25)";
-        ctx.beginPath();
-        ctx.ellipse(x, y + 22, 18, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-
         ctx.fillStyle = "#111827";
         ctx.beginPath();
         ctx.ellipse(x, y, 20, 26, 0, 0, Math.PI * 2);
         ctx.fill();
-
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
         ctx.ellipse(x, y + 3, 12, 18, 0, 0, Math.PI * 2);
@@ -395,21 +222,14 @@
       function frame(now) {
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
-
         if (window.ClubTuxPlaza) {
           window.ClubTuxPlaza.world.update(dt);
           window.ClubTuxPlaza.world.render(ctx);
         }
-
         updateFallbackPlayer(dt);
         drawFallbackPlayer();
-
-        // Si tu script del pingüino expone draw(ctx), se llama sin alterar su estado
         const externalPenguin = window.PlayerPenguin || window.pinguino;
-        if (externalPenguin && typeof externalPenguin.draw === "function") {
-          externalPenguin.draw(ctx);
-        }
-
+        if (externalPenguin && typeof externalPenguin.draw === "function") externalPenguin.draw(ctx);
         requestAnimationFrame(frame);
       }
 
@@ -417,7 +237,6 @@
         roomSelect.value = window.ClubTuxPlaza.world.currentRoomId;
         langSelect.value = window.ClubTuxPlaza.world.lang;
       }
-
       requestAnimationFrame(frame);
     })();
   </script>
