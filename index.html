@@ -3,677 +3,423 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🐧 ClubTux — Plaza Nevada</title>
+  <title>ClubTux — Plaza, Casas y Chat</title>
   <style>
+    :root {
+      --bg-dark: #0b1220;
+      --panel: #131e33;
+      --panel-border: #263859;
+      --text: #eef4fb;
+      --muted: #9fb0c8;
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+
     * {
       box-sizing: border-box;
-      user-select: none;
     }
 
-    html, body {
+    body {
       margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      background: #0b1220;
-      color: #f8fafc;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      overflow: hidden;
+      min-height: 100vh;
+      background: var(--bg-dark);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 12px;
+      padding: 12px;
     }
 
-    #escena {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-      background: #102038;
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
     }
 
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      cursor: pointer;
-    }
-
-    #hud-hallazgos {
-      position: absolute;
-      top: 12px;
-      right: 14px;
-      background: rgba(13, 24, 42, 0.82);
-      border: 1px solid rgba(148, 197, 255, 0.28);
-      border-radius: 10px;
-      padding: 8px 13px;
-      font-size: 12px;
-      line-height: 1.4;
-      color: #e2e8f0;
-      backdrop-filter: blur(8px);
-      pointer-events: none;
-      max-width: 340px;
-      z-index: 10;
-    }
-
-    #hud-hallazgos .titulo {
-      font-weight: 700;
-      color: #93c5fd;
-    }
-
-    #hud-hallazgos .sub {
-      color: #cbd5e1;
-      font-size: 11px;
-    }
-
-    #oxygen-console {
-      position: absolute;
-      left: 14px;
-      bottom: 62px;
-      width: 265px;
-      background: rgba(15, 25, 42, 0.78);
-      border: 1px solid rgba(125, 211, 252, 0.25);
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
       border-radius: 10px;
       padding: 8px 12px;
-      font-size: 11.5px;
-      line-height: 1.38;
-      color: #e2e8f0;
-      backdrop-filter: blur(8px);
-      pointer-events: none;
-      z-index: 10;
     }
 
-    #oxygen-console .cabecera {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-      color: #7dd3fc;
-      margin-bottom: 2px;
-    }
-
-    #oxygen-console .linea {
-      color: #f1f5f9;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    #barra-inferior {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      min-height: 48px;
-      background: rgba(12, 20, 34, 0.92);
-      border-top: 1px solid rgba(148, 163, 184, 0.25);
-      display: flex;
+    .toolbar label {
+      font-size: 13px;
+      color: var(--muted);
+      display: inline-flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 7px;
+      gap: 6px;
+    }
+
+    select,
+    button,
+    input {
+      background: #0d1628;
+      color: var(--text);
+      border: 1px solid var(--panel-border);
+      border-radius: 7px;
       padding: 6px 10px;
-      backdrop-filter: blur(10px);
-      z-index: 20;
+      font-size: 13px;
     }
 
-    #monedas-tc {
-      background: rgba(250, 204, 21, 0.14);
-      border: 1px solid rgba(250, 204, 21, 0.4);
-      color: #fde047;
-      font-weight: 700;
-      font-size: 12.5px;
-      padding: 5px 10px;
-      border-radius: 7px;
-      white-space: nowrap;
-    }
-
-    .btn-hud {
-      background: rgba(30, 46, 72, 0.92);
-      border: 1px solid rgba(148, 197, 255, 0.28);
-      color: #f8fafc;
-      font-size: 12.5px;
+    button {
+      cursor: pointer;
       font-weight: 600;
-      padding: 5px 11px;
-      border-radius: 7px;
-      cursor: pointer;
-      white-space: nowrap;
     }
 
-    .btn-hud:hover {
-      background: rgba(51, 78, 120, 0.96);
+    button:hover {
+      border-color: var(--accent);
     }
 
-    #input-chat {
-      flex: 1 1 140px;
-      min-width: 110px;
-      height: 32px;
-      border-radius: 7px;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      background: rgba(248, 250, 252, 0.96);
-      color: #0f172a;
-      font-size: 12.5px;
-      padding: 0 10px;
-      outline: none;
-      user-select: text;
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #070c16;
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      overflow: hidden;
     }
 
-    #btn-enviar {
-      background: #0284c7;
-      border: 1px solid #38bdf8;
-      color: #ffffff;
+    #clubtux-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Capa de referencia aislada para el pingüino (sin mutar aquí) */
+    #pinguino-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .hud-hint {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      overflow: hidden;
+      height: calc(100vh - 24px);
+    }
+
+    .sidebar-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--panel-border);
       font-weight: 700;
-      font-size: 12.5px;
-      padding: 5px 13px;
-      border-radius: 7px;
-      cursor: pointer;
-      white-space: nowrap;
+      font-size: 14px;
     }
 
-    #btn-enviar:hover {
-      background: #0369a1;
+    #plaza-chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .plaza-msg {
+      background: #0d1628;
+      border: 1px solid #1f304d;
+      border-radius: 8px;
+      padding: 8px 10px;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .plaza-msg--filtered {
+      border-color: var(--warn);
+    }
+
+    #plaza-chat-status {
+      min-height: 20px;
+      padding: 0 12px;
+      font-size: 12px;
+      color: var(--warn);
+    }
+
+    #plaza-chat-form {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--panel-border);
+      background: #0e172a;
+    }
+
+    #plaza-chat-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    @media (max-width: 960px) {
+      body {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        height: 360px;
+      }
     }
   </style>
 </head>
 <body>
-  <div id="escena">
-    <canvas id="lienzo"></canvas>
+  <main class="stage-column">
+    <div class="toolbar">
+      <label>
+        Sala
+        <select id="room-select" aria-label="Seleccionar sala">
+          <option value="plaza">Plaza Central</option>
+          <option value="casa_madera">Casa del Monte</option>
+          <option value="iglu_cristal">Iglú Cristal</option>
+          <option value="cafeteria">Cafetería</option>
+          <option value="biblioteca">Biblioteca</option>
+          <option value="bosque_nevado">Bosque Nevado</option>
+          <option value="muelle">Muelle Helado</option>
+        </select>
+      </label>
 
-    <div id="hud-hallazgos">
-      <div class="titulo" id="txt-hallazgos">🧭 HALLAZGOS: 1 · PECES: 0 · Chispa ✨</div>
-      <div class="sub" id="txt-zonas-lista">Puertas, Fuente, Pufs, Mascotas, Pesca [5] o Salto [6]</div>
+      <label>
+        Mueble
+        <select id="furniture-select" aria-label="Seleccionar mueble">
+          <option value="sofa_oxygen">Sofá Azul Oxygen</option>
+          <option value="mesa_roble">Mesa de Roble</option>
+          <option value="pc_retro_crt">PC Retro CRT</option>
+          <option value="estanteria_libros">Estantería Técnica</option>
+          <option value="chimenea_piedra">Chimenea de Piedra</option>
+          <option value="lampara_pie">Lámpara Cálida</option>
+          <option value="alfombra_roja">Alfombra Tejida</option>
+          <option value="barra_cafe">Barra de Cafetería</option>
+        </select>
+      </label>
+
+      <button id="btn-undo-furniture" type="button">Recoger mueble</button>
+      <button id="btn-interact" type="button">Interactuar (E)</button>
+
+      <label>
+        Idioma
+        <select id="lang-select" aria-label="Idioma">
+          <option value="es">Español</option>
+          <option value="ast">Asturianu</option>
+          <option value="en">English</option>
+          <option value="se">Davvisámegiella</option>
+        </select>
+      </label>
     </div>
 
-    <div id="oxygen-console">
-      <div class="cabecera">🐧 OXYGEN CONSOLE</div>
-      <div class="linea" id="estado-consola">Oxygen: plaza activa · 1/20 zonas</div>
-      <div class="linea" id="mensaje-consola">Mateo: ¡Hola, Mateo! 👋</div>
+    <div class="canvas-shell">
+      <canvas id="clubtux-canvas" width="1280" height="720"></canvas>
+      <div id="pinguino-layer" aria-hidden="true"></div>
     </div>
 
-    <div id="barra-inferior">
-      <div id="monedas-tc">🪙 <span id="valor-tc">107</span> TC</div>
-      <button class="btn-hud" id="btn-plaza" type="button">❄️ Plaza</button>
-      <button class="btn-hud" id="btn-tienda" type="button">🛍️ Tienda</button>
-      <button class="btn-hud" id="btn-saludar" type="button">👋 Saludar</button>
-      <button class="btn-hud" id="btn-bailar" type="button">💃 Bailar</button>
-      <input id="input-chat" type="text" maxlength="120" placeholder="💬 Escribe un mensaje..." autocomplete="off" />
-      <button id="btn-enviar" type="button">Enviar</button>
+    <div class="hud-hint">
+      Clic en casa/iglú: colocar mueble seleccionado · Flechas/WASD: mover pingüino · E: entrar o encender objetos · Chat con filtro activo.
     </div>
-  </div>
+  </main>
 
+  <aside class="sidebar">
+    <div class="sidebar-header">Chat de la Plaza (Moderado)</div>
+    <div id="plaza-chat-feed" role="log" aria-live="polite"></div>
+    <div id="plaza-chat-status"></div>
+    <form id="plaza-chat-form" data-author="Tux">
+      <input
+        id="plaza-chat-input"
+        type="text"
+        maxlength="240"
+        placeholder="Escribe un mensaje..."
+        autocomplete="off"
+      />
+      <button type="submit">Enviar</button>
+    </form>
+  </aside>
+
+  <!-- Cache-buster para evitar que el navegador cargue una copia antigua -->
+  <script src="plaza.js?v=3"></script>
+
+  <!-- Bucle principal desacoplado: dibuja el mundo y luego respeta al pingüino -->
   <script>
-    const CANDIDATOS_TUX = [
-      "Tux_crystal.jpg",
-      "tux_crystal.jpg",
-      "Tux_crystal.png",
-      "tux.jpg"
-    ];
+    (() => {
+      "use strict";
 
-    const canvas = document.getElementById("lienzo");
-    const ctx = canvas.getContext("2d");
+      const canvas = document.getElementById("clubtux-canvas");
+      const ctx = canvas.getContext("2d");
+      const roomSelect = document.getElementById("room-select");
+      const furnitureSelect = document.getElementById("furniture-select");
+      const langSelect = document.getElementById("lang-select");
+      const undoBtn = document.getElementById("btn-undo-furniture");
+      const interactBtn = document.getElementById("btn-interact");
+      const chatFeed = document.getElementById("plaza-chat-feed");
+      const chatStatus = document.getElementById("plaza-chat-status");
 
-    const valorTcEl = document.getElementById("valor-tc");
-    const txtHallazgosEl = document.getElementById("txt-hallazgos");
-    const txtZonasListaEl = document.getElementById("txt-zonas-lista");
-    const estadoConsolaEl = document.getElementById("estado-consola");
-    const mensajeConsolaEl = document.getElementById("mensaje-consola");
-    const inputChatEl = document.getElementById("input-chat");
+      // Estado mínimo de posición si aún no existe un objeto externo PlayerPenguin/pinguino
+      const fallbackPlayer = { x: 640, y: 490, speed: 220 };
+      const keys = new Set();
 
-    const imgTux = new Image();
-    let tuxCargado = false;
-    let indiceCandidato = 0;
-
-    function intentarCargarTux() {
-      if (indiceCandidato >= CANDIDATOS_TUX.length) {
-        tuxCargado = false;
-        return;
-      }
-      const url = CANDIDATOS_TUX[indiceCandidato] + "?t=" + Date.now();
-      imgTux.onload = () => {
-        tuxCargado = imgTux.naturalWidth > 0;
-      };
-      imgTux.onerror = () => {
-        indiceCandidato += 1;
-        intentarCargarTux();
-      };
-      imgTux.src = url;
-    }
-
-    intentarCargarTux();
-
-    const estado = {
-      ancho: window.innerWidth,
-      alto: window.innerHeight,
-      zonaActual: "PLAZA",
-      visitadas: new Set(["PLAZA"]),
-      peces: 0,
-      tc: 107,
-      nombre: "Mateo",
-      burbujaTexto: "¡Hola, Mateo! 👋",
-      burbujaTimer: 240,
-      pinguino: {
-        x: 0.42,
-        y: 0.67,
-        destinoX: 0.42,
-        destinoY: 0.67,
-        dir: 1,
-        pasoFase: 0,
-        moviendo: false,
-        accion: null,
-        accionTimer: 0,
-        saltoZ: 0,
-        velSalto: 0
-      },
-      copos: Array.from({ length: 60 }, () => ({
-        x: Math.random(),
-        y: Math.random(),
-        r: 1.4 + Math.random() * 2.2,
-        v: 0.0005 + Math.random() * 0.0008,
-        deriva: (Math.random() - 0.5) * 0.0004
-      })),
-      puertas: [
-        { id: "TIENDA", nombre: "TIENDA", emoji: "🛍️", color: "#fb7185", nx: 0.175 },
-        { id: "PUFS", nombre: "PUFS", emoji: "🐾", color: "#38bdf8", nx: 0.305 },
-        { id: "CAFETERIA", nombre: "CAFETERÍA", emoji: "☕", color: "#facc15", nx: 0.435 },
-        { id: "CENTRO", nombre: "CENTRO", emoji: "🏛️", color: "#c084fc", nx: 0.565 },
-        { id: "MUELLE", nombre: "MUELLE", emoji: "🎣", color: "#4ade80", nx: 0.695 },
-        { id: "PLAYA", nombre: "PLAYA", emoji: "🏖️", color: "#2dd4bf", nx: 0.825 }
-      ]
-    };
-
-    function ajustarTamano() {
-      const dpr = window.devicePixelRatio || 1;
-      estado.ancho = window.innerWidth;
-      estado.alto = window.innerHeight;
-      canvas.width = Math.floor(estado.ancho * dpr);
-      canvas.height = Math.floor(estado.alto * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    function actualizarHud() {
-      valorTcEl.textContent = estado.tc;
-      txtHallazgosEl.textContent = `🧭 HALLAZGOS: ${estado.visitadas.size} · PECES: ${estado.peces} · Chispa ✨`;
-      txtZonasListaEl.textContent = `Zona: ${estado.zonaActual} · Puertas, Fuente, Pufs, Mascotas, Pesca [5] o Salto [6]`;
-      estadoConsolaEl.textContent = `Oxygen: ${estado.zonaActual.toLowerCase()} activa · ${estado.visitadas.size}/20 zonas`;
-    }
-
-    function publicarMensaje(texto) {
-      const limpio = texto.trim();
-      if (!limpio) return;
-      estado.burbujaTexto = limpio;
-      estado.burbujaTimer = 320;
-      mensajeConsolaEl.textContent = `${estado.nombre}: ${limpio}`;
-    }
-
-    function irAZona(idZona, etiqueta) {
-      estado.zonaActual = idZona;
-      estado.visitadas.add(idZona);
-      estado.pinguino.destinoX = 0.5;
-      estado.pinguino.destinoY = 0.68;
-
-      if (idZona === "MUELLE") {
-        estado.peces += 1;
-        estado.tc += 5;
-        publicarMensaje("¡Pesqué un pez! 🐟 +5 TC");
-      } else if (idZona === "TIENDA") {
-        publicarMensaje("¡Entrando a la Tienda! 🛍️");
-      } else if (idZona === "CAFETERIA") {
-        publicarMensaje("¡Entrando a la Cafetería! ☕");
-      } else {
-        publicarMensaje(`¡Zona ${idZona}! ${etiqueta || ""}`);
-      }
-      actualizarHud();
-    }
-
-    function hacerSaludo() {
-      estado.pinguino.accion = "saludar";
-      estado.pinguino.accionTimer = 95;
-      publicarMensaje("¡Hola a todos! 👋🐧");
-    }
-
-    function hacerBaile() {
-      estado.pinguino.accion = "bailar";
-      estado.pinguino.accionTimer = 140;
-      publicarMensaje("¡A bailar en la nieve! 💃🎶");
-    }
-
-    function hacerSalto() {
-      if (estado.pinguino.saltoZ <= 0.1) {
-        estado.pinguino.velSalto = 7.2;
-        publicarMensaje("¡Salto! ⬆️❄️");
-      }
-    }
-
-    function rectanguloPuerta(puerta) {
-      const h = estado.alto;
-      const w = estado.ancho;
-      const fachadaTop = h * 0.34;
-      const fachadaHeight = h * 0.22;
-      const pw = Math.max(74, Math.min(118, w * 0.092));
-      const ph = fachadaHeight * 0.54;
-      const px = w * puerta.nx - pw / 2;
-      const py = fachadaTop + fachadaHeight - ph - 4;
-      return { x: px, y: py, w: pw, h: ph };
-    }
-
-    function dibujarFondo() {
-      const w = estado.ancho;
-      const h = estado.alto;
-      const horizonteY = h * 0.54;
-
-      const gradCielo = ctx.createLinearGradient(0, 0, 0, horizonteY);
-      gradCielo.addColorStop(0, "#1e3a5f");
-      gradCielo.addColorStop(0.65, "#4f7cac");
-      gradCielo.addColorStop(1, "#b8d4ea");
-      ctx.fillStyle = gradCielo;
-      ctx.fillRect(0, 0, w, horizonteY);
-
-      const picos = [
-        { x: w * 0.14, y: h * 0.19, base: w * 0.28 },
-        { x: w * 0.36, y: h * 0.15, base: w * 0.34 },
-        { x: w * 0.68, y: h * 0.16, base: w * 0.34 },
-        { x: w * 0.89, y: h * 0.21, base: w * 0.28 }
-      ];
-
-      for (const pico of picos) {
-        ctx.beginPath();
-        ctx.moveTo(pico.x - pico.base * 0.55, horizonteY);
-        ctx.lineTo(pico.x, pico.y);
-        ctx.lineTo(pico.x + pico.base * 0.55, horizonteY);
-        ctx.closePath();
-        ctx.fillStyle = "#5c7a99";
-        ctx.fill();
-
-        ctx.beginPath();
-        const nieveH = (horizonteY - pico.y) * 0.44;
-        ctx.moveTo(pico.x - pico.base * 0.24, pico.y + nieveH);
-        ctx.lineTo(pico.x, pico.y);
-        ctx.lineTo(pico.x + pico.base * 0.24, pico.y + nieveH);
-        ctx.closePath();
-        ctx.fillStyle = "#f1f5f9";
-        ctx.fill();
+      function getPlayerRef() {
+        return window.PlayerPenguin || window.pinguino || fallbackPlayer;
       }
 
-      const gradSuelo = ctx.createLinearGradient(0, horizonteY, 0, h);
-      gradSuelo.addColorStop(0, "#dce7f2");
-      gradSuelo.addColorStop(1, "#eef5fb");
-      ctx.fillStyle = gradSuelo;
-      ctx.fillRect(0, horizonteY, w, h - horizonteY);
-
-      const fX = w * 0.11;
-      const fY = h * 0.34;
-      const fW = w * 0.78;
-      const fH = h * 0.22;
-
-      ctx.beginPath();
-      ctx.moveTo(fX - 18, fY);
-      ctx.lineTo(w * 0.5, fY - h * 0.06);
-      ctx.lineTo(fX + fW + 18, fY);
-      ctx.closePath();
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fill();
-
-      ctx.fillStyle = "#7c3f2b";
-      ctx.fillRect(fX, fY, fW, fH);
-      ctx.strokeStyle = "#451f14";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(fX, fY, fW, fH);
-
-      for (const p of estado.puertas) {
-        const r = rectanguloPuerta(p);
-        const cartelW = Math.max(66, r.w * 0.94);
-        const cartelH = 21;
-        const cartelX = r.x + (r.w - cartelW) / 2;
-        const cartelY = r.y - cartelH - 6;
-
-        ctx.fillStyle = "#0f172a";
-        ctx.strokeStyle = p.color;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(cartelX, cartelY, cartelW, cartelH, 5);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "700 10.5px 'Segoe UI', sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(`${p.emoji} ${p.nombre}`, cartelX + cartelW / 2, cartelY + cartelH / 2 + 0.5);
-
-        ctx.fillStyle = "#1e293b";
-        ctx.fillRect(r.x, r.y, r.w, r.h);
-        ctx.strokeStyle = p.color;
-        ctx.lineWidth = 3;
-        ctx.strokeRect(r.x, r.y, r.w, r.h);
-
-        ctx.fillStyle = "rgba(253, 224, 71, 0.78)";
-        ctx.fillRect(r.x + r.w * 0.2, r.y + r.h * 0.16, r.w * 0.6, r.h * 0.25);
-      }
-
-      const fx = w * 0.5;
-      const fy = h * 0.65;
-      const rx = Math.max(46, w * 0.058);
-      const ry = Math.max(16, h * 0.025);
-
-      ctx.beginPath();
-      ctx.ellipse(fx, fy, rx, ry, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "#38bdf8";
-      ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = "#64748b";
-      ctx.stroke();
-
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillRect(fx - 5, fy - 18, 10, 18);
-
-      for (const bx of [w * 0.34, w * 0.64]) {
-        const by = h * 0.69;
-        ctx.fillStyle = "#b45309";
-        ctx.fillRect(bx - 24, by - 6, 48, 6);
-        ctx.fillRect(bx - 24, by - 14, 48, 5);
-      }
-
-      for (const px of [w * 0.055, w * 0.945]) {
-        const py = horizonteY + 14;
-        ctx.fillStyle = "#5c3a21";
-        ctx.fillRect(px - 5, py - 14, 10, 16);
-        ctx.fillStyle = "#166534";
-        ctx.beginPath();
-        ctx.moveTo(px, py - 74);
-        ctx.lineTo(px - 36, py - 12);
-        ctx.lineTo(px + 36, py - 12);
-        ctx.closePath();
-        ctx.fill();
-      }
-    }
-
-    function dibujarPinguino(t) {
-      const p = estado.pinguino;
-      const px = p.x * estado.ancho;
-      const py = p.y * estado.alto - p.saltoZ;
-
-      const reboteBaile = p.accion === "bailar" ? Math.abs(Math.sin(t * 0.22)) * 8 : 0;
-      const inclinacionBaile = p.accion === "bailar" ? Math.sin(t * 0.22) * 0.14 : 0;
-      const pasoSaltito = p.moviendo ? Math.abs(Math.sin(p.pasoFase)) * 3.5 : 0;
-
-      ctx.save();
-
-      ctx.fillStyle = "rgba(15, 23, 42, 0.22)";
-      ctx.beginPath();
-      ctx.ellipse(p.x * estado.ancho, p.y * estado.alto + 38, 28, 7.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.translate(px, py - reboteBaile - pasoSaltito);
-      ctx.rotate(inclinacionBaile);
-
-      ctx.font = "700 13px 'Segoe UI', sans-serif";
-      ctx.textAlign = "center";
-      ctx.lineWidth = 3.2;
-      ctx.strokeStyle = "rgba(15, 23, 42, 0.88)";
-      ctx.strokeText(estado.nombre, 0, -54);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillText(estado.nombre, 0, -54);
-
-      if (tuxCargado) {
-        ctx.save();
-        ctx.scale(p.dir, 1);
-        const sprW = 86;
-        const sprH = 86;
-        ctx.drawImage(imgTux, -sprW / 2, -sprH / 2 + 4, sprW, sprH);
-        ctx.restore();
-      } else {
-        ctx.fillStyle = "#0f172a";
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 22, 28, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#f8fafc";
-        ctx.beginPath();
-        ctx.ellipse(0, 6, 15, 18, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#f59e0b";
-        ctx.beginPath();
-        ctx.moveTo(0, -8);
-        ctx.lineTo(8, 2);
-        ctx.lineTo(-8, 2);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      if (estado.burbujaTexto && estado.burbujaTimer > 0) {
-        ctx.font = "600 12.5px 'Segoe UI', sans-serif";
-        const textoMedido = ctx.measureText(estado.burbujaTexto).width;
-        const bw = Math.max(76, Math.min(250, textoMedido + 22));
-        const bh = 28;
-        const bx = -bw / 2;
-        const by = -90;
-
-        ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
-        ctx.strokeStyle = "#0284c7";
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.roundRect(bx, by, bw, bh, 9);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "#0f172a";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(estado.burbujaTexto, 0, by + bh / 2 + 0.5);
-      }
-
-      ctx.restore();
-    }
-
-    function dibujarNieve() {
-      ctx.save();
-      for (const c of estado.copos) {
-        c.y += c.v;
-        c.x += c.deriva;
-        if (c.y > 1.02) {
-          c.y = -0.02;
-          c.x = Math.random();
+      window.addEventListener("keydown", (e) => {
+        if (document.activeElement === document.getElementById("plaza-chat-input")) return;
+        const k = e.key.toLowerCase();
+        keys.add(k);
+        if (k === "e" && window.ClubTuxPlaza) {
+          const p = getPlayerRef();
+          window.ClubTuxPlaza.interactNear(p.x ?? 640, p.y ?? 490, 110);
         }
-        ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
+      });
+
+      window.addEventListener("keyup", (e) => {
+        keys.delete(e.key.toLowerCase());
+      });
+
+      roomSelect.addEventListener("change", () => {
+        window.ClubTuxPlaza?.changeRoom(roomSelect.value);
+      });
+
+      furnitureSelect.addEventListener("change", () => {
+        if (window.ClubTuxPlaza) {
+          window.ClubTuxPlaza.world.selectedFurnitureType = furnitureSelect.value;
+        }
+      });
+
+      langSelect.addEventListener("change", () => {
+        window.ClubTuxPlaza?.setLanguage(langSelect.value);
+      });
+
+      undoBtn.addEventListener("click", () => {
+        window.ClubTuxPlaza?.removeLastFurniture();
+      });
+
+      interactBtn.addEventListener("click", () => {
+        const p = getPlayerRef();
+        window.ClubTuxPlaza?.interactNear(p.x ?? 640, p.y ?? 490, 110);
+      });
+
+      canvas.addEventListener("click", (e) => {
+        if (!window.ClubTuxPlaza) return;
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const x = (e.clientX - rect.left) * scaleX;
+        const y = (e.clientY - rect.top) * scaleY;
+        const room = window.ClubTuxPlaza.world.getCurrentRoom();
+
+        if (room.isCustomizableHome) {
+          window.ClubTuxPlaza.placeFurniture(x - 45, y - 30, furnitureSelect.value);
+        } else {
+          window.ClubTuxPlaza.interactNear(x, y, 75);
+        }
+      });
+
+      window.addEventListener("clubtux:roomChanged", (e) => {
+        roomSelect.value = e.detail.roomId;
+      });
+
+      window.addEventListener("clubtux:chatMessage", (e) => {
+        const { author, text, filtered, mutedNow, warningsLeft } = e.detail;
+        const row = document.createElement("div");
+        row.className = "plaza-msg" + (filtered ? " plaza-msg--filtered" : "");
+
+        const strong = document.createElement("strong");
+        strong.textContent = `${author}: `;
+        row.append(strong, document.createTextNode(text));
+        chatFeed.appendChild(row);
+        chatFeed.scrollTop = chatFeed.scrollHeight;
+
+        if (mutedNow) {
+          chatStatus.textContent = "Límite de avisos alcanzado: silencio temporal activo.";
+        } else if (filtered) {
+          chatStatus.textContent = `Palabra moderada (${warningsLeft} aviso/s restantes).`;
+        } else {
+          chatStatus.textContent = "";
+        }
+      });
+
+      function updateFallbackPlayer(dt) {
+        const room = window.ClubTuxPlaza?.world.getCurrentRoom();
+        const bounds = room?.walkableBounds || { minX: 45, maxX: 1235, minY: 275, maxY: 685 };
+        let dx = 0;
+        let dy = 0;
+        if (keys.has("arrowleft") || keys.has("a")) dx -= 1;
+        if (keys.has("arrowright") || keys.has("d")) dx += 1;
+        if (keys.has("arrowup") || keys.has("w")) dy -= 1;
+        if (keys.has("arrowdown") || keys.has("s")) dy += 1;
+
+        if (dx !== 0 || dy !== 0) {
+          const len = Math.hypot(dx, dy);
+          fallbackPlayer.x += (dx / len) * fallbackPlayer.speed * dt;
+          fallbackPlayer.y += (dy / len) * fallbackPlayer.speed * dt;
+        }
+
+        fallbackPlayer.x = Math.max(bounds.minX, Math.min(bounds.maxX, fallbackPlayer.x));
+        fallbackPlayer.y = Math.max(bounds.minY, Math.min(bounds.maxY, fallbackPlayer.y));
+      }
+
+      function drawFallbackPlayer() {
+        // Solo se dibuja si no existe un pingüino externo gestionado por tu propio script
+        if (window.PlayerPenguin || window.pinguino) return;
+        const { x, y } = fallbackPlayer;
+        ctx.fillStyle = "rgba(0,0,0,0.25)";
         ctx.beginPath();
-        ctx.arc(c.x * estado.ancho, c.y * estado.alto, c.r, 0, Math.PI * 2);
+        ctx.ellipse(x, y + 22, 18, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#111827";
+        ctx.beginPath();
+        ctx.ellipse(x, y, 20, 26, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.ellipse(x, y + 3, 12, 18, 0, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.restore();
-    }
 
-    function actualizarLogica() {
-      const p = estado.pinguino;
-      const dx = p.destinoX - p.x;
-      const dy = p.destinoY - p.y;
-      const dist = Math.hypot(dx, dy);
+      let lastTime = performance.now();
+      function frame(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
 
-      if (dist > 0.004) {
-        const vel = 0.0042;
-        p.x += (dx / dist) * Math.min(vel, dist);
-        p.y += (dy / dist) * Math.min(vel, dist);
-        if (Math.abs(dx) > 0.001) {
-          p.dir = dx >= 0 ? 1 : -1;
+        if (window.ClubTuxPlaza) {
+          window.ClubTuxPlaza.world.update(dt);
+          window.ClubTuxPlaza.world.render(ctx);
         }
-        p.pasoFase += 0.24;
-        p.moviendo = true;
-      } else {
-        p.moviendo = false;
-      }
 
-      if (p.accionTimer > 0) {
-        p.accionTimer -= 1;
-        if (p.accionTimer <= 0) {
-          p.accion = null;
+        updateFallbackPlayer(dt);
+        drawFallbackPlayer();
+
+        // Si tu script del pingüino expone draw(ctx), se llama sin alterar su estado
+        const externalPenguin = window.PlayerPenguin || window.pinguino;
+        if (externalPenguin && typeof externalPenguin.draw === "function") {
+          externalPenguin.draw(ctx);
         }
+
+        requestAnimationFrame(frame);
       }
 
-      if (p.saltoZ > 0 || p.velSalto > 0) {
-        p.saltoZ += p.velSalto;
-        p.velSalto -= 0.42;
-        if (p.saltoZ <= 0) {
-          p.saltoZ = 0;
-          p.velSalto = 0;
-        }
+      if (window.ClubTuxPlaza) {
+        roomSelect.value = window.ClubTuxPlaza.world.currentRoomId;
+        langSelect.value = window.ClubTuxPlaza.world.lang;
       }
 
-      if (estado.burbujaTimer > 0) {
-        estado.burbujaTimer -= 1;
-      }
-    }
-
-    let cuadro = 0;
-    function bucle() {
-      cuadro += 1;
-      actualizarLogica();
-      ctx.clearRect(0, 0, estado.ancho, estado.alto);
-      dibujarFondo();
-      dibujarPinguino(cuadro);
-      dibujarNieve();
-      requestAnimationFrame(bucle);
-    }
-
-    canvas.addEventListener("click", (ev) => {
-      const rect = canvas.getBoundingClientRect();
-      const clickX = ev.clientX - rect.left;
-      const clickY = ev.clientY - rect.top;
-
-      for (const puerta of estado.puertas) {
-        const r = rectanguloPuerta(puerta);
-        if (clickX >= r.x && clickX <= r.x + r.w && clickY >= r.y - 24 && clickY <= r.y + r.h) {
-          irAZona(puerta.id, puerta.emoji);
-          return;
-        }
-      }
-
-      estado.pinguino.destinoX = Math.max(0.08, Math.min(0.92, clickX / estado.ancho));
-      estado.pinguino.destinoY = Math.max(0.58, Math.min(0.83, clickY / estado.alto));
-    });
-
-    document.getElementById("btn-plaza").addEventListener("click", () => irAZona("PLAZA", "❄️"));
-    document.getElementById("btn-tienda").addEventListener("click", () => irAZona("TIENDA", "🛍️"));
-    document.getElementById("btn-saludar").addEventListener("click", hacerSaludo);
-    document.getElementById("btn-bailar").addEventListener("click", hacerBaile);
-
-    function enviarDesdeInput() {
-      publicarMensaje(inputChatEl.value);
-      inputChatEl.value = "";
-    }
-
-    document.getElementById("btn-enviar").addEventListener("click", enviarDesdeInput);
-    inputChatEl.addEventListener("keydown", (ev) => {
-      if (ev.key === "Enter") {
-        enviarDesdeInput();
-      }
-    });
-
-    window.addEventListener("keydown", (ev) => {
-      if (document.activeElement === inputChatEl) return;
-      if (ev.key === "5") {
-        irAZona("MUELLE", "🎣");
-      } else if (ev.key === "6") {
-        hacerSalto();
-      }
-    });
-
-    window.addEventListener("resize", ajustarTamano);
-    ajustarTamano();
-    actualizarHud();
-    bucle();
+      requestAnimationFrame(frame);
+    })();
   </script>
 </body>
 </html>
