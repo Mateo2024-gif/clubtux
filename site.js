@@ -1,8 +1,13 @@
-// site.js - Lógica principal de ClubTux
+// site.js - Reconstrucción completa de ClubTux con puertas y entrada a salas
 document.addEventListener("DOMContentLoaded", () => {
-  // 1. Buscar elementos existentes en index.html o crear el escenario si faltan
-  let stage = document.getElementById("game-stage") || document.querySelector(".game-stage") || document.body;
-  let canvas = document.getElementById("game-canvas") || document.querySelector("canvas");
+  const stage =
+    document.getElementById("game-stage") ||
+    document.querySelector(".game-stage") ||
+    document.body;
+
+  let canvas =
+    document.getElementById("game-canvas") ||
+    document.querySelector("canvas");
 
   if (!canvas) {
     canvas = document.createElement("canvas");
@@ -11,54 +16,149 @@ document.addEventListener("DOMContentLoaded", () => {
     canvas.height = 540;
     canvas.style.display = "block";
     canvas.style.margin = "16px auto";
-    canvas.style.border = "3px solid #2b6cb0";
+    canvas.style.border = "3px solid #1e3a8a";
     canvas.style.borderRadius = "12px";
-    canvas.style.background = "#cceeff";
+    canvas.style.background = "#bae6fd";
     canvas.style.cursor = "pointer";
     stage.prepend(canvas);
   }
 
   const ctx = canvas.getContext("2d");
 
-  // 2. Estado del jugador (Tux) y salas
+  // Helper compatible por si algún navegador antiguo no tiene roundRect
+  function drawRoundedRect(x, y, w, h, r) {
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(x, y, w, h, r);
+    } else {
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+  }
+
+  // Definición de salas y puertas de entrada
   const rooms = {
     centro: {
       name: "Centro de ClubTux",
-      sky: "#9be2ff",
-      ground: "#eef9ff",
-      accent: "#3b82f6"
-    },
-    iglú: {
-      name: "Zona Iglú",
       sky: "#7dd3fc",
-      ground: "#e0f2fe",
-      accent: "#0284c7"
+      ground: "#f0f9ff",
+      doorColor: "#2563eb",
+      spawn: { x: 480, y: 390 },
+      doors: [
+        {
+          id: "to-iglu",
+          label: "Entrar al Iglú",
+          targetRoom: "iglu",
+          targetSpawn: { x: 480, y: 445 },
+          x: 190,
+          y: 235,
+          w: 120,
+          h: 85
+        },
+        {
+          id: "to-montana",
+          label: "Subir a la Montaña",
+          targetRoom: "montana",
+          targetSpawn: { x: 480, y: 445 },
+          x: 480,
+          y: 225,
+          w: 130,
+          h: 85
+        },
+        {
+          id: "to-muelle",
+          label: "Ir al Muelle",
+          targetRoom: "muelle",
+          targetSpawn: { x: 180, y: 390 },
+          x: 770,
+          y: 235,
+          w: 120,
+          h: 85
+        }
+      ]
     },
-    montaña: {
+    iglu: {
+      name: "Iglú de ClubTux",
+      sky: "#38bdf8",
+      ground: "#e0f2fe",
+      doorColor: "#0284c7",
+      spawn: { x: 480, y: 430 },
+      doors: [
+        {
+          id: "exit-iglu",
+          label: "Salir al Centro",
+          targetRoom: "centro",
+          targetSpawn: { x: 190, y: 325 },
+          x: 480,
+          y: 475,
+          w: 150,
+          h: 55
+        }
+      ]
+    },
+    montana: {
       name: "Cumbre Tux",
-      sky: "#bae6fd",
+      sky: "#93c5fd",
       ground: "#f8fafc",
-      accent: "#1d4ed8"
+      doorColor: "#1d4ed8",
+      spawn: { x: 480, y: 430 },
+      doors: [
+        {
+          id: "exit-montana",
+          label: "Bajar al Centro",
+          targetRoom: "centro",
+          targetSpawn: { x: 480, y: 320 },
+          x: 480,
+          y: 475,
+          w: 150,
+          h: 55
+        }
+      ]
+    },
+    muelle: {
+      name: "Muelle ClubTux",
+      sky: "#0ea5e9",
+      ground: "#cbd5e1",
+      doorColor: "#0369a1",
+      spawn: { x: 180, y: 390 },
+      doors: [
+        {
+          id: "exit-muelle",
+          label: "Volver al Centro",
+          targetRoom: "centro",
+          targetSpawn: { x: 770, y: 325 },
+          x: 95,
+          y: 385,
+          w: 120,
+          h: 80
+        }
+      ]
     }
   };
 
-  let currentRoom = "centro";
+  let currentRoomKey = "centro";
+  let pendingDoor = null; // Puerta a la que Tux está caminando para entrar
+  let transitionCooldown = 0;
 
   const player = {
     name: "Tux",
-    x: canvas.width / 2,
-    y: canvas.height * 0.68,
-    targetX: canvas.width / 2,
-    targetY: canvas.height * 0.68,
-    speed: 4,
+    x: rooms.centro.spawn.x,
+    y: rooms.centro.spawn.y,
+    targetX: rooms.centro.spawn.x,
+    targetY: rooms.centro.spawn.y,
+    speed: 4.5,
     size: 64,
-    message: "¡Bienvenido a ClubTux!",
-    messageTimer: 240,
+    message: "Haz clic en una puerta para entrar",
+    messageTimer: 260,
     waving: false,
     waveTimer: 0
   };
 
-  // 3. Cargar sprite Tux_crystal.jpg (con respaldo dibujado si falla la carga)
+  // Cargar sprite Tux_crystal.jpg
   const tuxImg = new Image();
   let tuxLoaded = false;
   tuxImg.onload = () => {
@@ -69,7 +169,55 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   tuxImg.src = "Tux_crystal.jpg";
 
-  // 4. Mover a Tux al hacer clic en el escenario
+  function say(text, duration = 220) {
+    const clean = (text || "").trim();
+    if (!clean) return;
+    player.message = clean.slice(0, 64);
+    player.messageTimer = duration;
+  }
+
+  function enterRoom(door) {
+    if (transitionCooldown > 0) return;
+    const nextRoom = rooms[door.targetRoom];
+    if (!nextRoom) {
+      say("Sala no encontrada", 180);
+      return;
+    }
+
+    currentRoomKey = door.targetRoom;
+    const sx = door.targetSpawn ? door.targetSpawn.x : nextRoom.spawn.x;
+    const sy = door.targetSpawn ? door.targetSpawn.y : nextRoom.spawn.y;
+
+    player.x = sx;
+    player.y = sy;
+    player.targetX = sx;
+    player.targetY = sy;
+    pendingDoor = null;
+    transitionCooldown = 25;
+
+    say(`Entraste en ${nextRoom.name}`, 220);
+  }
+
+  function getDoorAt(px, py) {
+    const room = rooms[currentRoomKey];
+    return (
+      room.doors.find(
+        (d) =>
+          px >= d.x - d.w / 2 &&
+          px <= d.x + d.w / 2 &&
+          py >= d.y - d.h / 2 &&
+          py <= d.y + d.h / 2
+      ) || null
+    );
+  }
+
+  function isPlayerNearDoor(door) {
+    const centerX = door.x;
+    const centerY = door.y + door.h * 0.25;
+    return Math.hypot(player.x - centerX, player.y - centerY) < Math.max(door.w, door.h) * 0.72;
+  }
+
+  // Clic en canvas: si pulsas una puerta, camina hacia ella y entra al llegar
   canvas.addEventListener("click", (e) => {
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
@@ -78,28 +226,46 @@ document.addEventListener("DOMContentLoaded", () => {
     const clickX = (e.clientX - rect.left) * scaleX;
     const clickY = (e.clientY - rect.top) * scaleY;
 
-    // Limitar movimiento a la zona caminable (suelo)
-    const minY = canvas.height * 0.45;
-    const maxY = canvas.height - 40;
+    const clickedDoor = getDoorAt(clickX, clickY);
+    if (clickedDoor) {
+      if (isPlayerNearDoor(clickedDoor)) {
+        enterRoom(clickedDoor);
+      } else {
+        pendingDoor = clickedDoor;
+        player.targetX = clickedDoor.x;
+        player.targetY = Math.max(245, Math.min(canvas.height - 35, clickedDoor.y + clickedDoor.h * 0.35));
+        say(`Yendo a: ${clickedDoor.label}`, 120);
+      }
+      return;
+    }
 
-    player.targetX = Math.max(40, Math.min(canvas.width - 40, clickX));
+    pendingDoor = null;
+    const minY = canvas.height * 0.44;
+    const maxY = canvas.height - 32;
+    player.targetX = Math.max(36, Math.min(canvas.width - 36, clickX));
     player.targetY = Math.max(minY, Math.min(maxY, clickY));
   });
 
-  // 5. Conectar barra inferior si existe en index.html, o crear una funcional
+  // Tecla E o Espacio para entrar si estás junto a una puerta
+  window.addEventListener("keydown", (e) => {
+    if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+    if (e.key === "e" || e.key === "E" || e.key === " ") {
+      const room = rooms[currentRoomKey];
+      const near = room.doors.find((d) => isPlayerNearDoor(d));
+      if (near) {
+        e.preventDefault();
+        enterRoom(near);
+      }
+    }
+  });
+
+  // Conectar chat y botones externos si existen en index.html
   const chatInput =
     document.getElementById("chat-input") ||
     document.querySelector('input[type="text"]');
   const sendBtn =
     document.getElementById("send-btn") ||
     document.getElementById("chat-send");
-
-  function say(text) {
-    const clean = (text || "").trim();
-    if (!clean) return;
-    player.message = clean.slice(0, 60);
-    player.messageTimer = 260;
-  }
 
   if (chatInput) {
     chatInput.addEventListener("keydown", (e) => {
@@ -117,66 +283,75 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Botones opcionales por data-action o ID en tu barra inferior
   document.querySelectorAll("[data-room]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const roomKey = btn.getAttribute("data-room");
       if (rooms[roomKey]) {
-        currentRoom = roomKey;
-        say(`Entrando en ${rooms[roomKey].name}`);
+        enterRoom({
+          targetRoom: roomKey,
+          targetSpawn: rooms[roomKey].spawn
+        });
       }
     });
   });
 
-  const waveBtn = document.getElementById("btn-wave") || document.querySelector('[data-action="wave"]');
+  const waveBtn =
+    document.getElementById("btn-wave") ||
+    document.querySelector('[data-action="wave"]');
   if (waveBtn) {
     waveBtn.addEventListener("click", () => {
       player.waving = true;
       player.waveTimer = 90;
-      say("¡Hola a todos!");
+      say("¡Hola desde ClubTux!");
     });
   }
 
-  // 6. Dibujo del escenario, Tux y bocadillo de chat
-  function drawScene() {
-    const room = rooms[currentRoom];
+  function drawRoom() {
+    const room = rooms[currentRoomKey];
     const horizon = canvas.height * 0.44;
 
     // Cielo
     ctx.fillStyle = room.sky;
     ctx.fillRect(0, 0, canvas.width, horizon);
 
-    // Montañas nevadas de fondo
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.moveTo(0, horizon);
-    ctx.lineTo(140, horizon - 110);
-    ctx.lineTo(300, horizon);
-    ctx.lineTo(480, horizon - 140);
-    ctx.lineTo(680, horizon);
-    ctx.lineTo(840, horizon - 95);
-    ctx.lineTo(canvas.width, horizon);
-    ctx.closePath();
-    ctx.fill();
-
-    // Suelo nevado
+    // Suelo
     ctx.fillStyle = room.ground;
     ctx.fillRect(0, horizon, canvas.width, canvas.height - horizon);
 
-    // Cartel superior con el nombre de la sala
-    ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
-    ctx.fillRect(16, 16, 250, 36);
+    // Cabecera de sala
+    ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+    drawRoundedRect(16, 16, 290, 38, 8);
+    ctx.fill();
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 16px sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText(room.name, 28, 39);
+    ctx.fillText(room.name, 28, 41);
+
+    // Dibujar puertas interactivas
+    room.doors.forEach((door) => {
+      const left = door.x - door.w / 2;
+      const top = door.y - door.h / 2;
+      const active = isPlayerNearDoor(door);
+
+      ctx.fillStyle = active ? "#16a34a" : room.doorColor;
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 3;
+      drawRoundedRect(left, top, door.w, door.h, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 13px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(active ? `Pulsa E: ${door.label}` : door.label, door.x, door.y + 5);
+    });
   }
 
   function drawPlayer() {
-    // Sombra bajo el pingüino
+    // Sombra
     ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
     ctx.beginPath();
-    ctx.ellipse(player.x, player.y + player.size * 0.46, 26, 10, 0, 0, Math.PI * 2);
+    ctx.ellipse(player.x, player.y + player.size * 0.45, 26, 9, 0, 0, Math.PI * 2);
     ctx.fill();
 
     const wobble = player.waving ? Math.sin(player.waveTimer * 0.35) * 0.15 : 0;
@@ -186,21 +361,13 @@ document.addEventListener("DOMContentLoaded", () => {
     ctx.rotate(wobble);
 
     if (tuxLoaded) {
-      // Recorte circular limpio para Tux_crystal.jpg
       ctx.beginPath();
       ctx.arc(0, 0, player.size / 2, 0, Math.PI * 2);
       ctx.closePath();
       ctx.clip();
-      ctx.drawImage(
-        tuxImg,
-        -player.size / 2,
-        -player.size / 2,
-        player.size,
-        player.size
-      );
+      ctx.drawImage(tuxImg, -player.size / 2, -player.size / 2, player.size, player.size);
     } else {
-      // Pingüino de respaldo si aún no carga Tux_crystal.jpg
-      ctx.fillStyle = "#1e293b";
+      ctx.fillStyle = "#0f172a";
       ctx.beginPath();
       ctx.arc(0, 0, 26, 0, Math.PI * 2);
       ctx.fill();
@@ -219,14 +386,76 @@ document.addEventListener("DOMContentLoaded", () => {
 
     ctx.restore();
 
-    // Etiqueta con el nombre
+    // Nombre
     ctx.font = "bold 14px sans-serif";
     ctx.textAlign = "center";
     ctx.fillStyle = "#0f172a";
     ctx.fillText(player.name, player.x, player.y + player.size * 0.72);
 
-    // Bocadillo de chat
+    // Bocadillo
     if (player.messageTimer > 0 && player.message) {
       ctx.font = "14px sans-serif";
       const padding = 12;
-      const textWidth = ctx.measureText(player.message).
+      const boxW = ctx.measureText(player.message).width + padding * 2;
+      const boxH = 30;
+      const boxX = player.x - boxW / 2;
+      const boxY = player.y - player.size * 0.5 - 46;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 2;
+      drawRoundedRect(boxX, boxY, boxW, boxH, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.fillText(player.message, player.x, boxY + 20);
+    }
+  }
+
+  function update() {
+    if (transitionCooldown > 0) transitionCooldown--;
+
+    const dx = player.targetX - player.x;
+    const dy = player.targetY - player.y;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist > player.speed) {
+      player.x += (dx / dist) * player.speed;
+      player.y += (dy / dist) * player.speed;
+    } else {
+      player.x = player.targetX;
+      player.y = player.targetY;
+
+      if (pendingDoor) {
+        const doorToEnter = pendingDoor;
+        pendingDoor = null;
+        enterRoom(doorToEnter);
+      }
+    }
+
+    // Entrada automática si caminas directamente sobre una puerta
+    if (!pendingDoor && transitionCooldown === 0) {
+      const room = rooms[currentRoomKey];
+      const touchingDoor = room.doors.find((d) => isPlayerNearDoor(d) && dist <= player.speed + 2);
+      if (touchingDoor && player.targetX === touchingDoor.x) {
+        enterRoom(touchingDoor);
+      }
+    }
+
+    if (player.messageTimer > 0) player.messageTimer--;
+    if (player.waveTimer > 0) {
+      player.waveTimer--;
+      if (player.waveTimer === 0) player.waving = false;
+    }
+  }
+
+  function loop() {
+    update();
+    drawRoom();
+    drawPlayer();
+    requestAnimationFrame(loop);
+  }
+
+  loop();
+});
